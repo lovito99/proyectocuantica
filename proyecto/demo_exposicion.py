@@ -21,6 +21,7 @@ from qiskit.transpiler import CouplingMap
 
 from proyecto.experimento import (
     GATES,
+    NOISE_LEVELS,
     SEED,
     and_ladder,
     clean_and_oracle,
@@ -135,35 +136,43 @@ def paso_4_ruido_y_aqft():
     c_tof = transpile(and_ladder(4), basis_gates=["u", "cx"], optimization_level=3, seed_transpiler=SEED, qubits_initially_zero=False)
     c_qft = transpile(population_count(4)[0], basis_gates=["u", "cx"], optimization_level=3, seed_transpiler=SEED, qubits_initially_zero=False)
     print("Fidelidad media de estado para N=4 (16 entradas) bajo ruido p_1q = p_CX / 10:")
-    for p_cx in (0.0, 0.005, 0.01, 0.02):
+    for p_cx in NOISE_LEVELS:
         f_tof = np.mean([noisy_circuit_fidelity(c_tof, v, range(4), p_cx) for v in range(16)])
         f_qft = np.mean([noisy_circuit_fidelity(c_qft, v, range(4), p_cx) for v in range(16)])
         print(f"  p_CX = {100*p_cx:4.1f}%  ->  Fidelidad Toffoli: {f_tof:.4f}  |  Fidelidad QFT: {f_qft:.4f}")
 
-    print("\nEvaluación de QFT Aproximada (Coppersmith) en contador de N=8 entradas:")
-    for deg in (0, 1, 2):
+    print("\nQFT aproximada (N=8). Probabilidad mínima de acierto entre las 256 entradas:")
+    for deg in range(4):
         aq_c, acc = population_count_aqft(8, approximation_degree=deg)
         aq_t = transpile(aq_c, basis_gates=["u", "cx"], optimization_level=3, seed_transpiler=SEED, qubits_initially_zero=False)
-        init = QuantumCircuit(aq_c.num_qubits)
-        init.x(range(8))
-        probs = Statevector.from_instruction(init.compose(aq_c)).probabilities()
-        p_and = sum(p for idx, p in enumerate(probs) if ((idx >> acc[-1]) & 1) == 1)
-        print(f"  Grado d={deg}: CX = {aq_t.count_ops().get('cx', 0):2d}, Prof. = {aq_t.depth():2d}, P(AND=1 | x=11111111) = {p_and:.4f}")
+        min_count = min_and = 1.0
+        for value in range(256):
+            initial = Statevector.from_int(value, 2**aq_c.num_qubits)
+            state = initial.evolve(aq_c)
+            min_count = min(min_count, state.probabilities(qargs=acc)[value.bit_count()])
+            min_and = min(min_and, state.probabilities(qargs=[acc[-1]])[int(value == 255)])
+        print(
+            f"  Grado d={deg}: CX = {aq_t.count_ops().get('cx', 0):2d}, Prof. = {aq_t.depth():2d}, "
+            f"Conteo = {min_count:.4f}, AND = {min_and:.4f}"
+        )
 
 
 def paso_5_descomputacion_grover():
     _banner("PASO 5: DESCOMPUTACIÓN DE BENNETT Y APLICACIÓN EN ORÁCULO DE GROVER (N=4)")
     print("Búsqueda del estado marcado |1111⟩ entre 16 estados (R = 3 iteraciones óptimas):\n")
     for label, method in (
+        ("Oráculo MCX directo", "MCX_Directo"),
         ("Oráculo QFT + Descomputación Bennett", "QFT_Bennett"),
         ("Oráculo Toffoli + Descomputación Bennett", "Toffoli_Bennett"),
         ("Escalera Toffoli SIN descomputar auxiliares", "Toffoli_Sucio"),
     ):
         oracle = clean_and_oracle(4, method)
         res = grover_boolean_search(oracle, 4, iterations=3)
+        aux = "Sin auxiliares de trabajo"
+        if method != "MCX_Directo":
+            aux = f"P(aux=|000⟩) = {100*res['ancilla_zero_probability']:6.2f}%"
         print(
-            f"  {label:<44} -> P(|1111⟩) = {100*res['target_probability']:6.2f}% | "
-            f"P(aux=|000⟩) = {100*res['ancilla_zero_probability']:6.2f}%"
+            f"  {label:<44} -> P(|1111⟩) = {100*res['target_probability']:6.2f}% | {aux}"
         )
 
 
