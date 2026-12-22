@@ -41,28 +41,40 @@ Integra la revisión dirigida de cuatro antecedentes recientes (2024–2026) con
 
 No requiere cuenta en IBM Quantum ni credenciales externas.
 
+Ejecuta los comandos desde la raíz del repositorio. Crea el entorno una sola vez con Python 3.12. Si ya tienes `.venv` configurado, empieza por las pruebas.
+
+**Linux y macOS**
+
 ```bash
-# Crear entorno virtual Python 3.12 e instalar dependencias fijadas
-python -m venv .venv
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-lock.txt
 
-# En Linux / macOS:
-.venv/bin/python -m pip install -r requirements.txt
+# Pruebas rápidas de circuitos, ruido y oráculos
+.venv/bin/python -m pytest -q -k "not cli_demo and not experiment_exports"
+
+# Pruebas completas, incluida la demo y la exportación de resultados
 .venv/bin/python -m pytest -v
-.venv/bin/python -m proyecto.experimento
-.venv/bin/python -m proyecto.demo_exposicion
-
-# En Windows (PowerShell):
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest -v
-.\.venv\Scripts\python.exe -m proyecto.experimento
-.\.venv\Scripts\python.exe -m proyecto.demo_exposicion
+.venv/bin/python -m proyecto.demo_exposicion --auto
+.venv/bin/python -m proyecto.experimento --output dist/prueba
 ```
 
-Para ejecutar un paso concreto durante la exposición oral (por ejemplo, el Paso 1 de evolución de vectores de estado y fases en QFT o el Paso 5 del oráculo en Grover):
+**Windows (PowerShell)**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m proyecto.demo_exposicion --auto
+.\.venv\Scripts\python.exe -m proyecto.experimento --output dist/prueba
+```
+
+La suite completa debe mostrar **20 pruebas aprobadas**. El experimento comprueba **40 casos de compuertas y 552 de escalamiento**. Revisa `dist/prueba/metricas.json` y `dist/prueba/validacion.csv`. Sin `--output`, el experimento sobrescribe los resultados de `informe/latex/resultados/`. El error unitario máximo puede variar entre entornos y debe quedar por debajo de `1e-10`.
+
+Para la exposición, omite `--auto` para avanzar con Enter o elige un solo paso con `--paso` del 1 al 5. Por ejemplo, en Linux y macOS puedes revisar las fases del semisumador y la búsqueda de Grover por separado.
 
 ```bash
-python -m proyecto.demo_exposicion --paso 1 --auto
-python -m proyecto.demo_exposicion --paso 5 --auto
+.venv/bin/python -m proyecto.demo_exposicion --paso 1 --auto
+.venv/bin/python -m proyecto.demo_exposicion --paso 5 --auto
 ```
 
 Para abrir el **gráfico/simulador interactivo**, basta con abrir [`visor_interactivo.html`](visor_interactivo.html) en cualquier navegador web moderno (funciona 100 % offline, sin servidor ni dependencias externas).

@@ -1,5 +1,6 @@
 """Validación independiente de tablas, fases, topologías, ruido NISQ, AQFT y oráculos Grover."""
 
+import csv
 import json
 import subprocess
 import sys
@@ -104,13 +105,14 @@ def test_clean_and_oracles_preserve_inputs_and_reset_ancillas(method):
 
 def test_bennett_uncomputation_restores_grover_interference():
     theory = float(np.sin(7 * np.arcsin(1 / 4)) ** 2)
-    res_qft = grover_boolean_search(clean_and_oracle(4, "QFT_Bennett"), 4, iterations=3)
-    res_tof = grover_boolean_search(clean_and_oracle(4, "Toffoli_Bennett"), 4, iterations=3)
+    for method in ("QFT_Bennett", "Toffoli_Bennett", "MCX_Directo"):
+        result = grover_boolean_search(clean_and_oracle(4, method), 4, iterations=3)
+        assert result["target_probability"] == pytest.approx(theory, abs=1e-9)
+        assert result["ancilla_zero_probability"] == pytest.approx(1.0, abs=1e-12)
+
     res_dirty = grover_boolean_search(clean_and_oracle(4, "Toffoli_Sucio"), 4, iterations=3)
-    assert res_qft["target_probability"] == pytest.approx(theory, abs=1e-9)
-    assert res_tof["target_probability"] == pytest.approx(theory, abs=1e-9)
-    assert res_qft["ancilla_zero_probability"] == pytest.approx(1.0, abs=1e-12)
-    assert res_dirty["target_probability"] < 0.35
+    assert res_dirty["target_probability"] == pytest.approx(0.2893, abs=5e-5)
+    assert res_dirty["ancilla_zero_probability"] == pytest.approx(0.1545, abs=5e-5)
 
 
 def test_depolarizing_noise_is_monotonic_and_favors_lower_cx():
@@ -149,19 +151,27 @@ def test_approximate_qft_degree_zero_is_exact_and_degree_one_stays_high():
     assert and_deg1 > 0.95
 
 
-def test_cli_demo_step_one_runs_cleanly():
+def test_cli_demo_runs_all_five_steps_without_input():
     proc = subprocess.run(
-        [sys.executable, "-m", "proyecto.demo_exposicion", "--paso", "1", "--auto"],
+        [sys.executable, "-m", "proyecto.demo_exposicion", "--auto"],
+        stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
         encoding="utf-8",
         check=True,
     )
+    for step in range(1, 6):
+        assert f"PASO {step}:" in proc.stdout
     assert "Equivalencia matricial 8x8 exacta" in proc.stdout
+    assert "3.0%" in proc.stdout
+    assert "Grado d=3" in proc.stdout
+    assert "Conteo = 0.0028, AND = 0.0381" in proc.stdout
+    assert "MCX directo" in proc.stdout
+    assert "96.13%" in proc.stdout and "28.93%" in proc.stdout
 
 
 def test_experiment_exports_real_metrics_and_latex(tmp_path):
-    report = run_experiment(tmp_path, validation_sizes=(2, 4))
+    report = run_experiment(tmp_path)
     assert json.loads((tmp_path / "metricas.json").read_text(encoding="utf-8")) == report
     assert len(report["truth_tables"]) == 40
     assert all(row["probability"] > 1 - 1e-12 for row in report["truth_tables"])
@@ -173,9 +183,18 @@ def test_experiment_exports_real_metrics_and_latex(tmp_path):
     assert len(report["approximate_qft"]) == 4
     assert len(report["clean_oracles"]) == 9
     assert len(report["grover_iterations"]) == 15
-    assert sum(row["cases"] for row in report["validation"]) == 40
-    assert sum(report["superposition_counts"].values()) == 4096
-    assert (tmp_path / "resultados.tex").is_file()
+    assert sum(row["cases"] for row in report["validation"]) == 552
+    with (tmp_path / "validacion.csv").open(encoding="utf-8", newline="") as stream:
+        cases = {(int(r["n_inputs"]), r["method"]): int(r["cases"]) for r in csv.DictReader(stream)}
+    assert cases == {(n, m): 2**n for n in (2, 4, 8) for m in ("QFT", "Toffoli")}
+    counts = report["superposition_counts"]
+    assert set(counts) == {"00", "01", "10"}
+    assert sum(counts.values()) == 4096
+    latex = (tmp_path / "resultados.tex").read_text(encoding="utf-8")
+    assert r"\newcommand{\TotalVerifiedCases}{592}" in latex
+    qasm = (tmp_path / "semisumador_qft.qasm").read_text(encoding="utf-8")
+    assert qasm.startswith("OPENQASM 3.0;")
+    assert qasm.count("measure ") == 3
     assert (tmp_path / "comparacion_recursos.png").is_file()
     assert (tmp_path / "topologia_ruido.png").is_file()
     assert (tmp_path / "descomputacion_grover.png").is_file()
