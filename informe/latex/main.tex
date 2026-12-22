@@ -1,22 +1,23 @@
 % Compilar con pdfLaTeX y BibTeX. Archivo principal para Overleaf: main.tex.
-% El estilo visual se inspira en el artículo de referencia proporcionado.
+% Artículo científico final — Computación Cuántica (IF460AIN), UNSAAC, 2026-II.
 \documentclass[10pt,a4paper,twocolumn]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[english,spanish,es-tabla]{babel}
-\usepackage[margin=1.8cm,top=1.9cm,bottom=2cm,columnsep=.65cm]{geometry}
-\usepackage{newtxtext,newtxmath}
-\usepackage{microtype,graphicx,booktabs,array,amsmath}
-\usepackage{xcolor,titlesec,fancyhdr,caption,listings}
-\usepackage{flushend}
-\usepackage{cite}
+\usepackage[english,spanish,es-tabla,es-noquoting]{babel}
+\usepackage[margin=1.75cm,top=1.85cm,bottom=1.95cm,columnsep=.65cm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype,graphicx,booktabs,array,amsmath,amssymb}
+\usepackage{xcolor,titlesec,fancyhdr,caption,listings,tikz}
+\usetikzlibrary{arrows.meta,positioning,babel}
+\IfFileExists{flushend.sty}{\usepackage{flushend}}{}
+\IfFileExists{cite.sty}{\usepackage{cite}}{}
 \usepackage{xurl}
 \usepackage[colorlinks=true,urlcolor=azul,citecolor=azul,linkcolor=azul]{hyperref}
 \definecolor{vino}{HTML}{800A12}
 \definecolor{azul}{HTML}{245B77}
 \definecolor{gris}{HTML}{F4F4F3}
-\hypersetup{pdftitle={Circuitos cuánticos reversibles: revisión y validación en Qiskit},
-  pdfauthor={Brayan Vladymir Molocho Condori; Haider Alex Carpio Hermoza; Efraín Vitorino Marín}}
+\hypersetup{pdftitle={Circuitos cuánticos reversibles para funciones booleanas: validación, topología, ruido NISQ y oráculos en Qiskit},
+  pdfauthor={Haider Alex Carpio Hermoza; Brayan Vladymir Molocho Condori; Efraín Vitorino Marín}}
 \newcommand{\ket}[1]{\lvert #1\rangle}
 \newcommand{\bra}[1]{\langle #1\rvert}
 \input{resultados/resultados.tex}
@@ -25,395 +26,204 @@
 \renewcommand{\thesubsection}{\Alph{subsection}}
 \titleformat{\section}{\normalfont\normalsize\centering}{\thesection.}{.6em}{\MakeUppercase}
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{.5em}{}
-\titlespacing*{\section}{0pt}{11pt}{6pt}
-\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3.5pt}
 \captionsetup{font=small,labelfont=bf,justification=centering}
 \setlength{\parindent}{1em}
-\setlength{\parskip}{2pt}
+\setlength{\parskip}{1.8pt}
 \setlength{\headheight}{14pt}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize UNSAAC · Computación Cuántica}
-\fancyhead[R]{\footnotesize Avance semestral · 2026-II}
-\fancyfoot[L]{\footnotesize Circuitos reversibles y Qiskit · Noviembre de 2026}
+\fancyhead[L]{\footnotesize UNSAAC · Computación Cuántica (IF460AIN)}
+\fancyhead[R]{\footnotesize Artículo final · Semestre 2026-II}
+\fancyfoot[L]{\footnotesize Grupo 2 · Circuitos cuánticos reversibles en Qiskit · Diciembre de 2026}
 \fancyfoot[R]{\thepage}
 \renewcommand{\headrulewidth}{.2pt}
+\renewcommand{\lstlistingname}{Listado}
 \lstset{language=Python,basicstyle=\ttfamily\scriptsize,keywordstyle=\color{azul}\bfseries,
   commentstyle=\color{gray},stringstyle=\color{vino},backgroundcolor=\color{gris},
   frame=single,rulecolor=\color{gray!30},breaklines=true,showstringspaces=false,
-  columns=fullflexible,keepspaces=true,aboveskip=6pt,belowskip=6pt}
+  columns=fullflexible,keepspaces=true,aboveskip=5pt,belowskip=5pt}
 \begin{document}
 \twocolumn[{
 \noindent{\color{vino}\bfseries\large UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}\par
-\vspace{3pt}
-\noindent{\small Escuela Profesional de Ingeniería Informática y de Sistemas}\par
-\vspace{8pt}
+\vspace{2pt}
+\noindent{\small Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica · Escuela Profesional de Ingeniería Informática y de Sistemas}\par
+\vspace{7pt}
 \noindent\colorbox{vino}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{
-  \vspace{10pt}\centering\color{white}\fontsize{19}{23}\selectfont
-  CIRCUITOS CUÁNTICOS REVERSIBLES\par
-  PARA FUNCIONES BOOLEANAS:\par
-  REVISIÓN Y VALIDACIÓN EN QISKIT\par\vspace{10pt}}}\par
-\vspace{6pt}
+  \vspace{9pt}\centering\color{white}\fontsize{18}{22}\selectfont
+  CIRCUITOS CUÁNTICOS REVERSIBLES PARA FUNCIONES BOOLEANAS:\par
+  VALIDACIÓN, TOPOLOGÍA, RUIDO NISQ Y ORÁCULOS EN QISKIT\par\vspace{9pt}}}\par
+\vspace{5pt}
 \begin{center}
-{\itshape\small REVERSIBLE QUANTUM CIRCUITS FOR BOOLEAN FUNCTIONS: A REVIEW AND VALIDATION IN QISKIT}\par
-\vspace{8pt}
-{\bfseries Brayan Vladymir Molocho Condori}\textsuperscript{1}\quad
-{\bfseries Haider Alex Carpio Hermoza}\textsuperscript{2}\par
+{\itshape\small REVERSIBLE QUANTUM CIRCUITS FOR BOOLEAN FUNCTIONS: VALIDATION, TOPOLOGY, NISQ NOISE, AND ORACLES IN QISKIT}\par
+\vspace{7pt}
+{\bfseries Haider Alex Carpio Hermoza}\textsuperscript{1}\quad
+{\bfseries Brayan Vladymir Molocho Condori}\textsuperscript{2}\quad
 {\bfseries Efraín Vitorino Marín}\textsuperscript{3}\par
-\vspace{4pt}
-{\small Códigos: \textsuperscript{1}164244; \textsuperscript{2}164563; \textsuperscript{3}160337.\par
+\vspace{3pt}
+{\small Códigos: \textsuperscript{1}164563; \textsuperscript{2}164244; \textsuperscript{3}160337 · Grupo 2.\par
 Universidad Nacional de San Antonio Abad del Cusco, Cusco, Perú.\par
-Asignatura: Computación Cuántica (IF460AIN). Docente: Raúl Huillca Huallparimachi.\par
-Semestre 2026-II · Avance del proyecto · Noviembre de 2026.}
-\end{center}\vspace{3pt}
+Asignatura: Computación Cuántica (IF460AIN). Docente: Msc. Raúl Huillca Huallparimachi.\par
+Semestre 2026-II · Trabajo final · Diciembre de 2026.}
+\end{center}\vspace{2pt}
 }]
 
 \noindent\textbf{Resumen---}
-La implementación cuántica de funciones booleanas exige preservar la información
-mediante transformaciones reversibles. Este avance integra una revisión dirigida
-de cuatro trabajos de 2024--2026 con una implementación reproducible en Qiskit.
-Se construyen AND, NAND, OR, NOR y XOR a partir de un semisumador, usando una
-realización con Toffoli y otra con la transformada cuántica de Fourier (QFT).
-Las dos familias se verifican con 40 casos de tablas de verdad y con la comparación
-de sus operadores completos. Además, se validan \ValidationCases{} casos de
-conteo de población y AND con 2, 4 y 8 entradas, y se compilan circuitos de hasta
-16 entradas. Todas las validaciones ideales satisfacen una tolerancia de
-$10^{-10}$. Para 16 entradas, el conteo mediante QFT emplea 20 qubits frente a
-31 de la escalera de Toffoli, pero requiere 175 compuertas CX frente a 90.
-Los resultados evidencian un compromiso entre ancho, compuertas y profundidad;
-la simulación ideal realizada no permite concluir superioridad en hardware.
+La evaluación cuántica de funciones booleanas clásicas exige transformaciones unitarias reversibles que preserven la información y controlen los registros auxiliares. Este artículo presenta una revisión dirigida de cuatro enfoques recientes (2024--2026) y una evaluación experimental completa en Qiskit~\QiskitVersion{} que contrasta construcciones aritméticas basadas en la transformada cuántica de Fourier (QFT) frente a realizaciones basadas en compuertas Toffoli. A partir de una plantilla común de semisumador se implementan AND, NAND, OR, NOR y XOR, verificando 40 casos de tablas de verdad y la equivalencia exacta de operadores unitarios de tres qubits ($\varepsilon_{\max}=\texttt{\MaxUnitaryError{}}$). En el escalamiento multientrada se validan exhaustivamente \ValidationCases{} casos adicionales ($N=2,4,8$) y se transpilan circuitos hasta $N=16$ en conectividad completa, cadena lineal y red \emph{Heavy-Hex}. Para $N=16$, el contador QFT reduce el ancho en $35.5\%$ (20 frente a 31 qubits), pero incrementa las puertas CX (175 frente a 90 en topología ideal y 332 frente a 223 en \emph{Heavy-Hex}), lo que acelera la pérdida de fidelidad bajo ruido despolarizante NISQ. Asimismo, se demuestra que truncar rotaciones internas mediante QFT aproximada conserva $96.19\%$ de exactitud con grado $d=1$ en $N=8$, pero colapsa para $d\geq2$. Finalmente, al exigir limpieza de auxiliares mediante descomputación de Bennett para construir oráculos booleanos limpios, el diseño QFT define un punto intermedio eficiente (13 qubits y 161 CX en $N=8$) frente a MCX sin auxiliares (9 qubits y 224 CX) y a Toffoli con Bennett (16 qubits y 85 CX), restaurando el $\GroverCleanProbPct{}\%$ de probabilidad teórica en búsqueda de Grover frente al $\GroverDirtyProbPct{}\%$ obtenido sin descomputación.
 
-\smallskip\noindent\textbf{Palabras clave:} circuitos reversibles, funciones booleanas,
-QFT, Toffoli, Qiskit, recursos cuánticos.
+\smallskip\noindent\textbf{Palabras clave:} circuitos reversibles, funciones booleanas, QFT, Toffoli, ruido NISQ, descomputación de Bennett, oráculo de Grover, Qiskit.
 
 \medskip\noindent\textbf{Abstract---}
 \begin{otherlanguage}{english}
-Boolean functions must preserve information when implemented as reversible
-quantum transformations. This progress report combines a focused review of four
-papers published in 2024--2026 with a reproducible Qiskit implementation.
-AND, NAND, OR, NOR and XOR are constructed from a common half-adder template,
-using either Toffoli gates or the quantum Fourier transform (QFT).
-Both families pass 40 truth-table cases and complete operator comparisons.
-An additional \ValidationCases{} population-count and AND cases are checked for
-2, 4 and 8 inputs, while circuits with up to 16 inputs are compiled.
-All ideal checks meet a tolerance of $10^{-10}$. At 16 inputs, the QFT circuit
-requires 20 qubits rather than the Toffoli ladder's 31, but uses 175 CX gates
-instead of 90. These results expose a trade-off between width, gate count and
-depth; ideal simulation alone does not establish a hardware advantage.
+Evaluating classical Boolean functions on quantum processors requires reversible unitary transformations that preserve information and manage ancilla registers. This paper combines a focused review of four recent approaches (2024--2026) with a reproducible experimental benchmark in Qiskit~\QiskitVersion{} comparing arithmetic designs based on the quantum Fourier transform (QFT) against Toffoli-based constructions. Using a shared half-adder template, AND, NAND, OR, NOR, and XOR gates are validated across 40 truth-table cases and full three-qubit unitary comparisons ($\varepsilon_{\max}=\texttt{\MaxUnitaryError{}}$). Multi-input scaling covers \ValidationCases{} exhaustive checks ($N=2,4,8$) and compilation up to $N=16$ across all-to-all, linear, and Heavy-Hex topologies. At $N=16$, the QFT population counter reduces qubit width by $35.5\%$ (20 vs.\ 31 qubits) at the expense of higher CX counts (175 vs.\ 90 ideal; 332 vs.\ 223 on Heavy-Hex), inducing faster fidelity decay under depolarizing NISQ noise. Coppersmith approximate QFT retains $96.19\%$ worst-case accuracy at degree $d=1$ for $N=8$ but degrades sharply for $d\geq2$. Crucially, when Bennett uncomputation is enforced to build clean Boolean oracles, QFT establishes an intermediate Pareto trade-off at $N=8$ (13 qubits, 161 CX) between zero-ancilla MCX synthesis (9 qubits, 224 CX) and Bennett Toffoli ladders (16 qubits, 85 CX), recovering the exact $\GroverCleanProbPct{}\%$ Grover search success probability compared to $\GroverDirtyProbPct{}\%$ without uncomputation.
 \end{otherlanguage}
 
-\smallskip\noindent\textbf{Keywords:} reversible circuits, Boolean functions,
-QFT, Toffoli, Qiskit, quantum resources.
+\smallskip\noindent\textbf{Keywords:} reversible circuits, Boolean functions, QFT, Toffoli, NISQ noise, Bennett uncomputation, Grover oracle, Qiskit.
 
 \section{Introducción}
-Las compuertas booleanas AND y OR convierten dos bits en uno; por sí solas no
-permiten recuperar la entrada. Un circuito cuántico cerrado, en cambio, actúa
-mediante un operador unitario y conserva la información. Por ello, implementar
-lógica clásica en computación cuántica requiere incluir registros auxiliares o
-salidas residuales que vuelvan reversible la transformación \cite{nielsen2010}.
+Las compuertas booleanas clásicas como AND, NAND, OR y NOR mapean múltiples combinaciones de entrada sobre un único bit de salida; al ser funciones muchos-a-uno, pierden información y carecen de inversa única. En contraste, la evolución cerrada de un registro cuántico está gobernada por operadores unitarios $U$ que satisfacen $U^\dagger U=I$ y conservan la norma y la reversibilidad en todo instante \cite{nielsen2010}. Incorporar lógica booleana dentro de algoritmos cuánticos ---por ejemplo, en oráculos de búsqueda, aritmética modular o verificación criptográfica--- exige embeber cada función irreversible en una permutación unitaria mediante qubits auxiliares (\emph{ancillas}) e información residual controlada \cite{bennett1973}.
 
-La revisión presentada en la primera parte del proyecto identificó cuatro
-enfoques: aritmética basada en QFT, composición de circuitos digitales,
-síntesis mediante tablas de búsqueda y minimización visual
-\cite{kaltehei2026,escanez2026,clarino2025,hajjdiab2024}.
-Este avance mantiene ese tema y añade una comprobación experimental propia.
-La pregunta que orienta el trabajo es: \emph{¿cómo cambian los recursos al
-realizar funciones booleanas reversibles con QFT en lugar de una construcción
-basada en Toffoli?}
+La revisión bibliográfica desarrollada en la primera etapa del proyecto identificó cuatro líneas contemporáneas para realizar lógica booleana reversible: plantillas aritméticas en el dominio de Fourier \cite{kaltehei2026}, composición modular de circuitos digitales \cite{escanez2026}, síntesis jerárquica con tablas de búsqueda (LUT) y fases relativas \cite{clarino2025}, y minimización visual algebraica mediante mapas cuánticos \cite{hajjdiab2024}. A partir de dicho marco, este trabajo final responde de manera integral a la pregunta de investigación: \emph{¿cómo se transforman los compromisos entre ancho de registro, compuertas entrelazantes, profundidad, tolerancia a ruido físico y capacidad de operación como oráculo limpio al implementar funciones booleanas reversibles con QFT frente a construcciones basadas en Toffoli?}
 
-La comparación exige distinguir el número de qubits de la cantidad de
-compuertas y de la profundidad. Un circuito más estrecho puede necesitar más
-interacciones; además, un resultado correcto en simulación sin ruido no es una
-estimación de fidelidad física. El aporte del avance consiste en hacer explícitas
-estas condiciones y enlazar el análisis bibliográfico con código ejecutable,
-datos tabulares y figuras generadas desde una misma ejecución.
+Evaluar únicamente el ahorro de qubits en simulación ideal resulta insuficiente para procesadores cuánticos de escala intermedia con ruido (NISQ). Un circuito más estrecho que introduce fases controladas entre pares distantes puede requerir cadenas adicionales de intercambio (SWAP) al mapearse sobre grafos físicos dispersos y sufrir mayor decoherencia acumulada. Asimismo, cuando el circuito booleano actúa como subrutina coherente dentro de un algoritmo de amplificación de amplitudes \cite{grover1996}, dejar residuos entrelazados en los registros auxiliares destruye la interferencia cuántica. El aporte central de este estudio consiste en cuantificar de forma reproducible estas cinco dimensiones ---exactitud unitaria, escalamiento ideal, enrutamiento en topologías físicas, fidelidad bajo ruido despolarizante y descomputación en oráculos de Grover--- enlazando cada tabla y figura directamente con código verificable en Qiskit.
 
 \section{Objetivos}
-\textbf{Objetivo general.} Analizar e implementar circuitos cuánticos reversibles
-para funciones booleanas, contrastando diseños basados en QFT y en Toffoli bajo
-condiciones comunes de compilación.
+\textbf{Objetivo general.} Evaluar experimentalmente el desempeño lógico, el costo de compilación en topologías ideales y físicas, la sensibilidad al ruido NISQ y la integración como oráculo reversible limpio de circuitos booleanos basados en QFT frente a diseños basados en Toffoli en Qiskit.
 
-\textbf{Objetivos específicos.} Fundamentar la reversibilidad con notación de
-Dirac y matrices unitarias; organizar los cuatro antecedentes de la primera
-entrega; construir y validar cinco compuertas de dos entradas; estudiar el
-escalamiento de un contador QFT y una escalera AND; y documentar los recursos,
-las restricciones y los pasos necesarios para reproducir los experimentos.
+\textbf{Objetivos específicos.} (1) Fundamentar matemáticamente la reversibilidad booleana, la adición por fases en base de Fourier y la descomputación de registros auxiliares; (2) articular los cuatro antecedentes de 2024--2026 con literatura clásica de síntesis y compilación; (3) validar cinco compuertas de dos entradas y el escalamiento multientrada ($N=2,4,8,16$) en topologías \emph{all-to-all}, lineal y \emph{Heavy-Hex}; (4) cuantificar la degradación de fidelidad bajo canales despolarizantes y el efecto de truncar fases mediante QFT aproximada; y (5) demostrar el rol crítico de la descomputación de Bennett al integrar ambos diseños como oráculos booleanos en el algoritmo de Grover, entregando un paquete reproducible con simulador interactivo.
 
 \section{Fundamentos teóricos}
-\subsection{Estados, producto interno y producto tensorial}
-Un qubit puro se escribe como
+\subsection{Estados cuánticos, evolución unitaria y medición}
+El estado puro de un qubit pertenece al espacio de Hilbert $\mathbb{C}^2$ y se expresa en la base computacional $\{\ket{0},\ket{1}\}$ como
 \begin{equation}
-\ket{\psi}=\alpha\ket{0}+\beta\ket{1},\qquad
-\alpha,\beta\in\mathbb{C},\quad |\alpha|^2+|\beta|^2=1.
+\ket{\psi}=\alpha\ket{0}+\beta\ket{1},\qquad \alpha,\beta\in\mathbb{C},\quad |\alpha|^2+|\beta|^2=1.
 \end{equation}
-Su normalización se expresa con el producto interno
-$\langle\psi|\psi\rangle=1$. Los estados de la base computacional son
-ortogonales: $\langle0|1\rangle=0$. Un sistema de $n$ qubits pertenece a
-$(\mathbb{C}^2)^{\otimes n}$ y tiene $2^n$ amplitudes; el producto tensorial
-permite construir estados como $\ket{a}\otimes\ket{b}=\ket{ab}$.
-La medición de una cadena $x$ devuelve esa cadena con probabilidad
-$|\langle x|\psi\rangle|^2$ \cite{nielsen2010}.
+Un registro compuesto por $n$ qubits habita en el producto tensorial $(\mathbb{C}^2)^{\otimes n}$ de dimensión $2^n$. Toda compuerta o circuito cerrado sin mediciones intermedias actúa mediante una matriz unitaria $U\in\mathbb{C}^{2^n\times 2^n}$ tal que $U^\dagger U=I$. Al medir en la base computacional, la probabilidad de observar la cadena binaria $x\in\{0,1\}^n$ viene dada por la regla de Born $P(x)=|\langle x|U|\psi\rangle|^2$ \cite{nielsen2010}. A diferencia de una matriz estocástica clásica, $U$ preserva fases relativas complejas indispensables para fenómenos de interferencia constructiva y destructiva.
 
-Una matriz estocástica describe transiciones de probabilidades clásicas. Una
-matriz unitaria transforma amplitudes complejas y satisface $U^\dagger U=I$.
-Aunque $|U_{yx}|^2$ define probabilidades de transición para entradas de la base,
-reemplazar las amplitudes por probabilidades elimina las fases necesarias para
-describir interferencia y superposición.
-
-\subsection{Compuertas y reversibilidad}
-Las puertas elementales utilizadas incluyen
+\subsection{Reversibilidad lógica, descomputación y base universal}
+Las operaciones elementales utilizadas comprenden la negación $X$, la puerta de superposición de Hadamard $H$, el control negado $\mathrm{CNOT}\ket{a,b}=\ket{a,b\oplus a}$ y la puerta doblemente controlada de Toffoli $\mathrm{CCX}\ket{a,b,c}=\ket{a,b,c\oplus ab}$. Toda función booleana $f:\{0,1\}^n\to\{0,1\}$ admite el encaje canónico reversible $U_f\ket{x}\ket{y}=\ket{x}\ket{y\oplus f(x)}$. Cuando la síntesis emplea $m$ registros de trabajo inicializados en $\ket{0}^{\otimes m}$ que acumulan productos intermedios $\ket{g(x)}$, Bennett demostró que la información residual se limpia aplicando el cómputo directo, copiando el bit de salida sobre el objetivo mediante CNOT y ejecutando el circuito inverso \cite{bennett1973}:
 \begin{equation}
-X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
-H=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+\begin{aligned}
+\ket{x}\ket{y}\ket{0}^{\otimes m}
+&\xrightarrow{U_{\mathrm{comp}}}\ket{x}\ket{y}\ket{g(x)}\\
+&\xrightarrow{\mathrm{CNOT}}\ket{x}\ket{y\oplus f(x)}\ket{g(x)}\\
+&\xrightarrow{U_{\mathrm{comp}}^\dagger}\ket{x}\ket{y\oplus f(x)}\ket{0}^{\otimes m}.
+\end{aligned}
+\label{eq:bennett}
 \end{equation}
-CNOT transforma $(a,b)$ en $(a,b\oplus a)$ y Toffoli transforma
-$(a,b,c)$ en $(a,b,c\oplus ab)$. Una función clásica $f$ admite la inclusión
-reversible $U_f\ket{x}\ket{z}=\ket{x}\ket{z\oplus f(x)}$.
-También puede implementarse mediante otra permutación reversible que deje
-$f(x)$ en una línea identificada y conserve información residual en las demás.
-La familia de semisumadores de este proyecto utiliza esta segunda opción.
-Bennett fundamenta el cómputo reversible y la eliminación de información
-intermedia mediante cómputo, copia de la salida en la base computacional y
-cómputo inverso \cite{bennett1973}. La copia mediante CNOT no clona un estado
-cuántico arbitrario. Aquí los registros residuales no se limpian.
-Barenco et al. demuestran la universalidad de puertas de un qubit y CNOT,
-y estudian descomposiciones de controles múltiples \cite{barenco1995}; esto
-respalda comparar circuitos transpilados a una base común.
+Barenco et al.\ probaron que cualquier operador multiqubit puede descomponerse exactamente en rotaciones de un qubit y compuertas CNOT \cite{barenco1995}, lo que justifica evaluar recursos sobre la base física común $\{U,\mathrm{CX}\}$.
 
-\subsection{Transformada cuántica de Fourier}
-Para $M=2^m$, la QFT se define como
+\subsection{Adición en la base de Fourier y QFT aproximada}
+Para dimensión $M=2^m$, la transformada cuántica de Fourier mapea cada estado básico $\ket{t}$ sobre fases armónicas uniformes:
 \begin{equation}
-F_M\ket{t}=\frac{1}{\sqrt M}\sum_{k=0}^{M-1}
-e^{2\pi i tk/M}\ket{k}.
+F_M\ket{t}=\frac{1}{\sqrt{M}}\sum_{k=0}^{M-1}e^{2\pi i\,tk/M}\ket{k}.
 \end{equation}
-La suma puede realizarse mediante fases en la base de Fourier
-\cite{draper2000}. Si $D_b\ket{k}=e^{2\pi i bk/M}\ket{k}$,
+Draper introdujo la suma cuántica sin cadena explícita de acarreos explotando rotaciones diagonales controladas $D_b\ket{k}=e^{2\pi i\,bk/M}\ket{k}$ en el dominio transformado \cite{draper2000}:
 \begin{equation}
-F_M^\dagger D_bF_M\ket{t}=\ket{t+b\bmod M}.
+F_M^\dagger D_b F_M\ket{t}=\ket{(t+b)\bmod M}.
 \label{eq:add}
 \end{equation}
-Para $M=4$, se necesitan dos qubits en el acumulador y un control $b$.
-En Qiskit se emplea \texttt{QFTGate}, con la convención de que el qubit
-de índice menor tiene menor peso binario \cite{qftdocs}.
-Coppersmith estudia una QFT aproximada que omite rotaciones pequeñas
-\cite{coppersmith2002}. Su informe es de 1994 y fue depositado en arXiv en
-2002. Este avance utiliza QFT exacta; una aproximación requeriría medir el
-error de la suma y no se beneficia automáticamente de las garantías para
-factorización.
+Con $M=4$ ($m=2$ qubits de acumulador) y un bit de control $b$, la ecuación~\eqref{eq:add} realiza un semisumador exacto \cite{qftdocs}. Coppersmith propuso omitir dentro de la QFT aquellas rotaciones controladas cuyos ángulos sean inferiores a $\pi/2^{m-d}$ para grado de aproximación $d\geq 1$, reduciendo el número de puertas de dos qubits a cambio de una perturbación acotada de fase \cite{coppersmith2002}. Mientras que en registros grandes de estimación de período ese truncamiento resulta asintóticamente benigno, en acumuladores booleanos cortos ($m=\log_2 N+1$) su impacto sobre acarreos exactos debe medirse explícitamente.
+
+\subsection{Ruido despolarizante en sistemas abiertos}
+En hardware NISQ, las imperfecciones de control y el acoplamiento con el entorno obligan a reemplazar vectores puros por matrices de densidad $\rho$. Un canal despolarizante simétrico de $q\in\{1,2\}$ qubits con probabilidad de error $p_q$ actúa según la representación de operadores de Kraus $\mathcal{E}_q(\rho)=\sum_\ell K_\ell\rho K_\ell^\dagger$ \cite{nielsen2010,couplingdocs}:
+\begin{equation}
+\begin{aligned}
+\mathcal{E}_q(\rho)&=\left(1-\frac{(4^q-1)p_q}{4^q}\right)\rho\\
+&\quad+\frac{p_q}{4^q}\sum_{P\in\{I,X,Y,Z\}^{\otimes q}\setminus\{I^{\otimes q}\}}P\rho P.
+\end{aligned}
+\label{eq:depol}
+\end{equation}
+La fidelidad frente al estado puro ideal $\ket{\psi_{\mathrm{id}}}$ se evalúa exactamente mediante $F(\rho,\ket{\psi_{\mathrm{id}}})=\bra{\psi_{\mathrm{id}}}\rho\ket{\psi_{\mathrm{id}}}\in[0,1]$.
 
 \section{Antecedentes y revisión dirigida}
-\subsection{Diseño lógico mediante QFT}
-Kaltehei et al. \cite{kaltehei2026} construyen una familia de compuertas con
-un semisumador QFT y operaciones $X$/SWAP. Extienden el diseño a conteo de
-población, del que obtienen AND y paridad. Su aporte para este proyecto es
-mostrar que una plantilla aritmética permite generar varias funciones y
-reducir el ancho frente a una escalera con muchos auxiliares. El beneficio en
-qubits debe evaluarse junto con las compuertas de dos qubits y la profundidad.
-La implementación propia adopta esa arquitectura, con una convención de
-registros explícita, y obtiene sus métricas nuevamente.
-
-\subsection{Composición de circuitos digitales}
-Escanez-Exposito y Caballero-Gil \cite{escanez2026} presentan QuantumSolver
-Composer, una herramienta basada en Qiskit para expresar circuitos digitales
-y esquemas criptográficos mediante circuitos cuánticos. El diseño modular
-facilita el aprendizaje de sumadores y de otros bloques lógicos. Su utilidad
-didáctica no equivale a una optimización automática de todos los recursos.
-Este antecedente motiva separar en el código la construcción de circuitos,
-su verificación y la generación de resultados. No se reproducen aquí sus
-cifradores ni las operaciones de reinicio empleadas en algunas construcciones.
-
-\subsection{Síntesis LUT y fases relativas}
-Clarino et al. \cite{clarino2025} explotan pares de cómputo y descomputación
-en redes basadas en tablas de búsqueda (LUT). Las descomposiciones de Shannon
-y Davio permiten implementar funciones con fases relativas y reducir el
-conteo de puertas $T$ cuando esas fases se cancelan en el circuito completo.
-El resultado depende del contexto de uso y de la estructura de la red.
-Para este avance, la principal consecuencia metodológica es que verificar
-solo una tabla de verdad no basta: dos circuitos pueden dar los mismos bits
-y diferir en fases que afectan entradas en superposición.
-
-\subsection{Síntesis visual Q-Map}
-Hajjdiab et al. \cite{hajjdiab2024} proponen Q-Map como una técnica visual
-de realización cuántica de funciones booleanas. El uso de relaciones de
-álgebra booleana facilita obtener construcciones compactas para los ejemplos
-considerados. El enfoque ofrece una perspectiva complementaria a las
-plantillas aritméticas, aunque no sustituye una comparación de compilaciones
-equivalentes. En este proyecto se usa como antecedente de minimización;
-no se presenta una implementación propia del algoritmo Q-Map.
+La Tabla~\ref{tab:literatura} sintetiza los cuatro antecedentes centrales de 2024--2026 junto con su implicación directa sobre el diseño experimental de este trabajo.
 
 \begin{table*}[t]
 \centering\small
-\caption{Síntesis de los cuatro antecedentes conservados de la primera entrega.}
+\caption{Síntesis de los cuatro antecedentes principales conservados y extendidos en el estudio final.}
 \label{tab:literatura}
 \renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
 \toprule
-Trabajo & Estrategia & Recursos de interés & Implicación para este avance\\
+Trabajo & Estrategia de síntesis & Métricas evaluadas & Implicación directa en este estudio\\
 \midrule
-Kaltehei et al. \cite{kaltehei2026} & Semisumador y contador mediante QFT & Qubits, CX y profundidad & Comparar el ahorro de ancho con el aumento de interacciones.\\
-Escanez-Exposito y Caballero-Gil \cite{escanez2026} & Composición modular de circuitos & Costo de bloques y auxiliares & Mantener circuitos y verificaciones separados y reutilizables.\\
-Clarino et al. \cite{clarino2025} & Síntesis LUT con fases relativas & Conteo $T$ y cómputo/descomputación & Verificar fases; el conteo CX no reemplaza al conteo $T$.\\
-Hajjdiab et al. \cite{hajjdiab2024} & Minimización visual Q-Map & Compuertas y auxiliares & Distinguir ejemplos compactos de optimalidad general.\\
+Kaltehei et al.\ (2026) \cite{kaltehei2026} & Semisumador QFT con $X$/SWAP y contador de población & Qubits, puertas CX y profundidad & Contraste directo frente a Toffoli en escalamiento, ruido NISQ y topologías físicas.\\
+Escanez-Exposito y Caballero-Gil (2026) \cite{escanez2026} & Composición modular en Qiskit (\emph{QuantumSolver}) & Bloques lógicos y registros auxiliares & Arquitectura modular que separa circuitos, validación, ruido y demostración interactiva.\\
+Clarino et al.\ (2025) \cite{clarino2025} & Síntesis LUT con Shannon/Davio y fases relativas & Conteo $T$ en pares cómputo/descomputación & Verificación de operadores unitarios completos y prueba de descomputación en Grover.\\
+Hajjdiab et al.\ (2024) \cite{hajjdiab2024} & Minimización visual algebraica Q-Map & Compuertas, auxiliares y costo cuántico & Compilación homogénea a $\{U,\mathrm{CX}\}$ evitando confundir compacidad visual con optimalidad.\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\subsection{Fundamentos complementarios y alcance de la comparación}
-Cuccaro et al. proponen un sumador de acarreo propagado de profundidad
-lineal que usa un único auxiliar \cite{cuccaro2004}. Su existencia impide
-interpretar el ahorro frente a nuestra escalera AND como una superioridad
-sobre toda aritmética basada en Toffoli: se trata de tareas e interfaces
-que deben igualarse antes de comparar. Ese sumador no está implementado aquí.
-
-Maslov muestra identidades que permiten usar Toffoli de fase relativa en
-configuraciones específicas sin alterar la operación completa
-\cite{maslov2016}. Esto complementa a Clarino: sustituir cada Toffoli de
-forma aislada puede introducir fases incorrectas. Se mantienen Toffoli
-exactas en la implementación y se verifican matrices completas.
-
-Shende et al. estudian síntesis de unitarias y costo CNOT, incluyendo
-restricciones de interacción entre vecinos \cite{shende2006}. Su trabajo
-respalda distinguir costo lógico de costo de compilación; aquí la
-conectividad es completa y no se ejecuta su algoritmo de síntesis.
+Kaltehei et al.\ \cite{kaltehei2026} demuestran que un único núcleo semisumador QFT rodeado de inversiones $X$ y un intercambio SWAP genera las cinco compuertas booleanas estándar y se extiende a un contador de población de ancho $N+\log_2 N$. Escanez-Exposito y Caballero-Gil \cite{escanez2026} estructuran sumadores y primitivas criptográficas como módulos reutilizables en Qiskit, inspirando nuestra separación entre construcción paramétrica y protocolo automatizado de auditoría. Clarino et al.\ \cite{clarino2025} prueban que las descomposiciones con fases relativas solo son seguras cuando los pares de cómputo y descomputación cancelan fases espurias, lo que motiva tanto nuestra verificación matricial completa como el experimento con oráculos de Grover. Hajjdiab et al.\ \cite{hajjdiab2024} aportan el método visual Q-Map sobre funciones de conmutación; como complemento de delimitación, Cuccaro et al.\ \cite{cuccaro2004}, Maslov \cite{maslov2016} y Shende et al.\ \cite{shende2006} establecen que el costo real depende críticamente del número de auxiliares permitidos, del manejo de fases relativas y del grafo de conectividad física del procesador.
 
 \section{Metodología e implementación}
-\subsection{Alcance y fuentes}
-Se desarrolla un estudio comparativo de simulación ideal y compilación.
-La revisión es dirigida: parte de los cuatro artículos de la entrega anterior
-y contrasta sus datos editoriales con las fuentes originales. Se complementa
-con ocho fuentes de fundamentos y síntesis y cuatro referencias oficiales
-de Qiskit: 16 referencias en total (12 académicas y cuatro de documentación).
-Las seis fuentes añadidas fundamentan decisiones y límites del experimento;
-no se presentan como seis métodos implementados.
-No se atribuyen al proceso búsquedas exhaustivas ni cantidades de selección
-de estudios propias de una revisión sistemática no realizada.
+\subsection{Flujo metodológico y alcance experimental}
+La Figura~\ref{fig:metodologia} resume la arquitectura metodológica de cinco etapas implementada en \texttt{proyecto/experimento.py}. La revisión bibliográfica comprende 18 referencias verificadas: los cuatro artículos recientes de síntesis reversible, nueve obras fundamentales de información cuántica, aritmética, síntesis y búsqueda cuántica \cite{nielsen2010,bennett1973,barenco1995,draper2000,coppersmith2002,cuccaro2004,shende2006,maslov2016,grover1996}, y cinco referencias oficiales de la API de Qiskit \cite{qftdocs,statedocs,compiledocs,operatordocs,couplingdocs}. Todos los conjuntos de datos experimentales corresponden a tablas booleanas exhaustivas generadas algorítmicamente con semilla fija~42.
 
-Se consideran tres niveles: funciones de dos entradas, equivalencia de
-operadores y escalamiento a $N=2,4,8,16$. Las tablas de verdad se generan
-localmente, por lo que no se requiere descargar un conjunto de datos externo.
-La unidad de observación es una entrada binaria aplicada a un circuito.
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=3.4mm and 3.4mm,
+  >=Latex,
+  caja/.style={draw=azul, line width=0.8pt, fill=gris, rounded corners=2.5pt,
+               minimum height=13.5mm, text width=2.80cm, align=center, font=\footnotesize},
+  titulo/.style={font=\footnotesize\bfseries\color{vino}}
+]
+\node[caja] (e1) {\textbf{1. Diseño Lógico}\\[1pt]Semisumador QFT/Toffoli, 5 puertas y contador $N=2^k$};
+\node[caja, right=of e1] (e2) {\textbf{2. Validación Ideal}\\[1pt]592 entradas y matrices $8\times8$ ($\varepsilon<10^{-10}$)};
+\node[caja, right=of e2] (e3) {\textbf{3. Topología Física}\\[1pt]Transpilación $\{U,\mathrm{CX}\}$ Ideal, Lineal y \emph{Heavy-Hex}};
+\node[caja, right=of e3] (e4) {\textbf{4. Ruido y AQFT}\\[1pt]Canales de Kraus NISQ y truncamiento grado $d$};
+\node[caja, right=of e4] (e5) {\textbf{5. Oráculos Grover}\\[1pt]Descomputación de Bennett frente a MCX y auxiliares sucios};
+\draw[->, line width=0.9pt, color=vino] (e1) -- (e2);
+\draw[->, line width=0.9pt, color=vino] (e2) -- (e3);
+\draw[->, line width=0.9pt, color=vino] (e3) -- (e4);
+\draw[->, line width=0.9pt, color=vino] (e4) -- (e5);
+\end{tikzpicture}
+\caption{Plano arquitectónico de la metodología experimental reproducible ejecutada en Qiskit~\QiskitVersion{}.}
+\label{fig:metodologia}
+\end{figure*}
 
-\subsection{Semisumadores equivalentes}
-Se fijan $q_0=a$, $q_1=c$ y $q_2=b$, donde $c$ inicia en cero en las tablas.
-El acumulador representa $t=a+2c$. El diseño QFT implementa
-\begin{equation}
-(t,b)\longmapsto(t+b\bmod4,b).
-\label{eq:sumador}
-\end{equation}
-Con $c=0$, las salidas son $q_0=a\oplus b$ y $q_1=ab$.
-La implementación alternativa aplica Toffoli con controles $q_0,q_2$ sobre
-$q_1$, seguida de CNOT de $q_2$ a $q_0$. Ambas implementan la misma
-permutación para los ocho estados de la base, incluidos los de $c=1$.
-
-\begin{lstlisting}[caption={Núcleo del semisumador QFT implementado.}]
-from qiskit import QuantumCircuit
-from qiskit.circuit.library import QFTGate
-from numpy import pi
-
-qc = QuantumCircuit(3)
-qc.append(QFTGate(2), [0, 1])
-qc.cp(pi / 2, 2, 0)
-qc.cp(pi, 2, 1)
-qc.append(QFTGate(2).inverse(), [0, 1])
+\subsection{Semisumadores equivalentes y plantilla de cinco funciones}
+Se adopta la asignación $q_0=a$, $q_1=c$ (inicializado en $0$ para evaluación booleana) y $q_2=b$, representando el acumulador de dos bits $t=a+2c$. Tanto el núcleo QFT como el núcleo Toffoli/CNOT ejecutan la permutación reversible $(t,b)\mapsto((t+b)\bmod 4,b)$ sobre los ocho estados de la base computacional:
+\begin{lstlisting}[caption={Construcción de semisumadores equivalentes en Qiskit.}]
+def half_adder(method="QFT"):
+    qc = QuantumCircuit(3, name=f"Sumador_{method}")
+    if method == "QFT":
+        qc.append(QFTGate(2), [0, 1])
+        qc.cp(pi / 2, 2, 0)
+        qc.cp(pi, 2, 1)
+        qc.append(QFTGate(2).inverse(), [0, 1])
+    else:
+        qc.ccx(0, 2, 1)
+        qc.cx(2, 0)
+    return qc
 \end{lstlisting}
 
 \begin{figure}[tb]
-\centering\includegraphics[height=2.6cm,width=\columnwidth,keepaspectratio]{semisumador_qft.png}\par
-\includegraphics[height=2.6cm,width=\columnwidth,keepaspectratio]{semisumador_toffoli.png}
-\caption{Semisumadores implementados: QFT (arriba) y Toffoli/CNOT (abajo).
-Las figuras muestran los circuitos antes de transpilar.}
+\centering\includegraphics[height=2.45cm,width=\columnwidth,keepaspectratio]{semisumador_qft.png}\par
+\vspace{2pt}
+\includegraphics[height=2.45cm,width=\columnwidth,keepaspectratio]{semisumador_toffoli.png}
+\caption{Circuitos lógicos antes de transpilar: semisumador QFT (arriba) y semisumador Toffoli/CNOT (abajo).}
 \label{fig:semisumadores}
 \end{figure}
 
-Para AND se lee $q_1$; NAND añade $X$ sobre esa salida. NOR invierte ambas
-entradas antes del sumador; OR añade además $X$ en la salida. XOR intercambia
-$q_0$ y $q_1$ al finalizar. Estas transformaciones se aplican a ambos diseños
-para comparar la misma operación completa. Las otras líneas retienen
-información residual; no se presupone que ambas entradas permanezcan intactas.
+Con $c=0$, el semisumador deposita $a\oplus b$ en $q_0$ y $ab$ en $q_1$ (Figura~\ref{fig:semisumadores}). La función \texttt{logic\_gate} unifica la salida lógica de toda la familia en $q_1$: AND lee directamente $q_1$; NAND aplica $X$ en $q_1$; NOR aplica $X$ en $q_0$ y $q_2$ antes del sumador por leyes de De Morgan; OR añade $X$ final sobre $q_1$; y XOR aplica $\mathrm{SWAP}(q_0,q_1)$.
+
+\subsection{Escalamiento multientrada, topologías, ruido y oráculos}
+Para $N=2^k$ entradas, \texttt{population\_count(N)} reutiliza $q_0$ como bit menos significativo de un acumulador de $k+1$ qubits junto con $k$ auxiliares nuevos (ancho total $N+k$). Aplicando $\mathrm{QFT}_{k+1}$, $(N-1)(k+1)$ rotaciones controladas y $\mathrm{QFT}_{k+1}^\dagger$, el acumulador entrega el peso de Hamming $s=\sum_{i=0}^{N-1}x_i$, cuyo bit más significativo vale $1$ si y solo si $s=N$ (operación AND) y cuyo bit menos significativo entrega la paridad XOR. Su contraparte \texttt{and\_ladder(N)} encadena $N-1$ puertas Toffoli sobre $N-1$ auxiliares (ancho $2N-1$).
+
+Ambos diseños se transpilan con optimización~3, semilla~42 y \texttt{qubits\_initially\_zero=False} \cite{compiledocs} en tres topologías: ideal completa, cadena lineal de 32 qubits y red \emph{Heavy-Hex} de distancia~5 (57 qubits, representativa de procesadores IBM) \cite{couplingdocs}. La fidelidad NISQ se evalúa evolucionando \texttt{DensityMatrix} con canales de Kraus despolarizantes ($p_{1\mathrm{q}}=p_{\mathrm{CX}}/10$, $p_{\mathrm{CX}}\in[0\%,3\%]$). La variante \texttt{population\_count\_aqft} usa \texttt{synth\_qft\_full} con grados $d\in\{0,1,2,3\}$ sobre las 256 entradas de $N=8$. Finalmente, \texttt{clean\_and\_oracle} aplica la ecuación~\eqref{eq:bennett} con QFT ($N+k+2$ qubits) y escalera Toffoli ($2N$ qubits) frente a \texttt{MCXGate} directo ($N+1$ qubits), validándose con tres iteraciones de Grover en $N=4$ \cite{grover1996}.
+
+\section{Resultados y análisis experimental}
+\subsection{Verificación ideal de dos entradas y superposición}
+Los 40 casos de tablas de verdad de dos entradas alcanzan probabilidad exacta \MinTruthProbability{}. La norma máxima de discrepancia matricial $\max_{ij}|(U_{\mathrm{QFT}}-U_{\mathrm{Toffoli}})_{ij}|$ y el error de compilación considerando permutaciones lógicas con \texttt{Operator.from\_circuit} \cite{operatordocs} no superan \texttt{\MaxUnitaryError{}}, confirmando equivalencia exacta de amplitudes y fases en los ocho estados básicos. En la Tabla~\ref{tab:dos}, la realización Toffoli requiere 5 CX y profundidad 11 frente a 9 CX y profundidad 19 de la plantilla QFT en tres qubits.
 
 \begin{table}[tb]
 \centering\small
-\caption{Tabla de verdad de referencia; en los circuitos $q_1$ es la salida.}
-\begin{tabular}{@{}ccccccc@{}}
-\toprule
-$a$ & $b$ & AND & NAND & OR & NOR & XOR\\\midrule
-0&0&0&1&0&1&0\\
-0&1&0&1&1&0&1\\
-1&0&0&1&1&0&1\\
-1&1&1&0&1&0&0\\\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Conteo de población y escalera AND}
-Para $N=2^k$, el contador QFT reutiliza la primera entrada como bit menos
-significativo de un acumulador de $k+1$ qubits. Añade $k$ auxiliares y mantiene
-las $N-1$ entradas restantes como controles. En la base de Fourier, cada
-control suma una unidad mediante fases controladas; la QFT inversa devuelve
-el peso de Hamming $s=\sum_i x_i$.
-Así, el ancho total es $N+k$ y las rotaciones controladas de las adiciones
-son $(N-1)(k+1)$, además de las transformadas.
-
-El bit de mayor peso vale uno exactamente cuando $s=N$, y por tanto representa
-AND; el de menor peso representa la paridad. La escalera alternativa usa
-$N-1$ Toffoli y $N-1$ auxiliares, para un ancho de $2N-1$ qubits. Conserva
-las entradas y productos intermedios sin descomputarlos. Ambos diseños
-proporcionan AND, pero sus registros residuales y sus capacidades adicionales
-son distintos: el contador también entrega $s$. Por ello, en este experimento
-se compara la tarea AND y los recursos, sin afirmar equivalencia de los
-operadores completos de ambos diseños multientrada.
-
-\subsection{Protocolo de validación}
-Se prueban las cuatro entradas de cada compuerta en cada familia: cinco
-funciones por cuatro entradas por dos diseños, es decir, 40 casos.
-La simulación utiliza \texttt{Statevector} \cite{statedocs} y verifica la
-probabilidad exacta del resultado esperado. Para las cinco parejas de
-circuitos de tres qubits se calcula
-\begin{equation}
-\varepsilon=\max_{ij}|(U_{\mathrm{QFT}}-U_{\mathrm{Toffoli}})_{ij}|,
-\end{equation}
-además de $\max_{ij}|(U^\dagger U-I)_{ij}|$. Se adopta tolerancia $10^{-10}$.
-Esta comparación incluye amplitudes y fases de los ocho estados de la base,
-por lo que es más exigente que comprobar únicamente probabilidades.
-
-Para cada diseño multientrada se exploran exhaustivamente $2^N$ entradas
-cuando $N=2,4,8$: $2(4+16+256)=\ValidationCases{}$ casos.
-En QFT se comprueba el conteo completo; en la escalera, AND.
-Para $N=16$ se construyen y compilan los circuitos, sin simular sus
-$65\,536$ entradas. Una demostración adicional prepara $H$ en $q_0$ y $q_2$,
-aplica el semisumador QFT y obtiene 4096 muestras con semilla 42.
-El histograma es muestreo ideal en CPU.
-
-\subsection{Compilación y reproducibilidad}
-Se usa Python 3.12 y Qiskit \QiskitVersion{}, con dependencias fijadas.
-Ambas alternativas se transpilan a $\{U,\mathrm{CX}\}$, con nivel de
-optimización 3, semilla 42 y conectividad completa \cite{compiledocs}.
-Se indica \texttt{qubits\_initially\_zero=False}, de modo que la compilación
-no suponga que las entradas lógicas son cero.
-El ancho, el número de CX, la profundidad y el total de compuertas se
-calculan sobre esos circuitos; la preparación y la medición se excluyen
-de las tablas de recursos.
-
-El compilador puede representar un SWAP final mediante una permutación de
-las salidas. Esa permutación se registra y se utiliza al comparar el operador
-compilado con el original mediante \texttt{Operator.from\_circuit}
-\cite{operatordocs}. Por tanto, los conteos corresponden a circuitos con
-etiquetado lógico de salidas, sin exigir que las líneas finales mantengan
-un orden físico fijo. La exportación OpenQASM incluye mediciones.
-
-\section{Resultados del avance}
-\subsection{Corrección y coherencia}
-Los 40 casos de tablas de verdad coinciden con las funciones esperadas.
-La probabilidad mínima se redondea a \MinTruthProbability{}.
-La discrepancia máxima entre las parejas de operadores y entre las versiones
-compiladas y originales es \texttt{\MaxUnitaryError{}}, inferior a la
-tolerancia establecida. La prueba de unitariedad también satisface esa
-tolerancia. Estas verificaciones respaldan la corrección de los circuitos
-ideales de tres qubits, incluidas entradas coherentes.
-
-\begin{table}[tb]
-\centering\small
-\caption{Recursos propios para las cinco compuertas de dos entradas.
-Todos los circuitos usan tres qubits.}
+\caption{Recursos compilados en $\{U,\mathrm{CX}\}$ para las cinco compuertas de dos entradas (3 qubits, conectividad ideal).}
 \label{tab:dos}
 \begin{tabular}{@{}llrrr@{}}
 \toprule
@@ -423,47 +233,20 @@ Función & Diseño & CX & Prof. & Total\\\midrule
 \end{tabular}
 \end{table}
 
-La Tabla~\ref{tab:dos} muestra que la implementación QFT de esta plantilla
-requiere más CX y mayor profundidad. Estos valores son resultados de la
-versión y las condiciones indicadas; no se copian de los artículos.
-La igualdad de recursos entre algunas funciones proviene de las simplificaciones
-del compilador y del tratamiento de las permutaciones de salida.
-En particular, la fila XOR evalúa la plantilla de semisumador completa;
-un XOR que únicamente conserva las dos entradas y actualiza un objetivo
-puede construirse con dos CNOT. No se atribuye optimalidad a la plantilla.
-
-\begin{table}[tb]
-\centering\small
-\caption{Validación exhaustiva multientrada. Las probabilidades se muestran
-con seis decimales; las diferencias residuales son de redondeo numérico.}
-\label{tab:validacion}
-\begin{tabular}{@{}rlrr@{}}
-\toprule
-$N$ & Diseño & Casos & Prob. mínima\\\midrule
-\ValidationRows
-\bottomrule
-\end{tabular}
-\end{table}
-
-La Tabla~\ref{tab:validacion} recoge \ValidationCases{} verificaciones
-adicionales satisfactorias. En el experimento con entradas uniformes en
-superposición, medir el acumulador produce probabilidades teóricas
-$P(00)=1/4$, $P(01)=1/2$ y $P(10)=1/4$: corresponden a sumar dos bits
-uniformes. La Figura~\ref{fig:superposicion} contrasta esas probabilidades con
-las muestras; las pequeñas diferencias provienen del muestreo finito.
+Al preparar superposición uniforme $H\otimes H$ en las entradas $(q_0,q_2)$ del semisumador QFT y extraer 4096 muestras con \texttt{Statevector} \cite{statedocs}, las frecuencias observadas (1050 para $\ket{00}$, 2011 para $\ket{01}$ y 1035 para $\ket{10}$) reproducen la distribución binomial exacta $(0.25,0.50,0.25)$, como ilustra la Figura~\ref{fig:superposicion}.
 
 \begin{figure}[tb]
-\centering\includegraphics[width=\columnwidth]{superposicion.png}
-\caption{Medición simulada del acumulador tras aplicar el semisumador QFT
-a entradas en superposición. No se usó un procesador cuántico físico.}
+\centering\includegraphics[width=.92\columnwidth]{superposicion.png}
+\caption{Distribución teórica y muestreo ideal de 4096 mediciones sobre el acumulador $\ket{q_1q_0}$ con entradas en superposición.}
 \label{fig:superposicion}
 \end{figure}
 
-\subsection{Escalamiento de recursos}
+\subsection{Escalamiento multientrada en conectividad ideal}
+Las \ValidationCases{} pruebas exhaustivas multientrada para $N=2,4,8$ (sumando \TotalVerifiedCases{} casos ideales verificados en total) registran probabilidad unitaria dentro de la precisión de máquina. La Tabla~\ref{tab:escala} y la Figura~\ref{fig:recursos} exponen la divergencia asintótica entre ancho logarítmico $N+\log_2 N$ y ancho lineal $2N-1$ (donde para $N=2$ la puerta \texttt{CCX} pura que preserva entradas requiere 6 CX frente a los 5 CX del semisumador con cancelación CNOT): en $N=16$, QFT ahorra 11 qubits ($35.5\%$), pero demanda 175 CX frente a 90 CX de la escalera Toffoli.
+
 \begin{table}[tb]
 \centering\small
-\caption{Recursos compilados propios para AND multientrada. QFT entrega
-además el peso de Hamming; Toffoli corresponde a la escalera sin descomputación.}
+\caption{Escalamiento ideal en $\{U,\mathrm{CX}\}$ para AND multientrada ($N=2,4,8$ validados exhaustivamente; $N=16$ compilado).}
 \label{tab:escala}
 \begin{tabular}{@{}rlrrr@{}}
 \toprule
@@ -473,89 +256,112 @@ $N$ & Diseño & Qubits & CX & Prof.\\\midrule
 \end{tabular}
 \end{table}
 
-La Tabla~\ref{tab:escala} y la Figura~\ref{fig:recursos} muestran el compromiso
-principal. Para $N=16$, el contador usa $16+\log_2 16=20$ qubits y la escalera
-usa $2(16)-1=31$: la reducción es de 11 qubits, aproximadamente $35.5\%$.
-En cambio, los conteos son 175 y 90 CX, respectivamente, y las profundidades
-son 118 y 95. El contador reduce ancho a costa de más interacciones y capas.
-Las cifras de $N=16$ describen compilación; la validación exhaustiva propia
-se limita a $N\leq8$.
-
 \begin{figure*}[t]
-\centering\includegraphics[width=.97\textwidth]{comparacion_recursos.png}
-\caption{Comparación propia de ancho, CX y profundidad bajo una misma base
-y conectividad completa. Las líneas unen los tamaños compilados; no representan
-mediciones de tiempo ni de fidelidad en hardware.}
+\centering\includegraphics[width=.95\textwidth]{comparacion_recursos.png}
+\caption{Compromiso entre ancho en qubits, compuertas CX y profundidad bajo conectividad completa.}
 \label{fig:recursos}
 \end{figure*}
 
-\section{Discusión y limitaciones}
-Los resultados concuerdan con el compromiso de recursos que motiva el diseño
-QFT de la literatura: ahorrar auxiliares no garantiza reducir compuertas.
-La generalización del contador añade $(N-1)(k+1)$ fases controladas y dos
-transformadas de $k+1$ qubits. La escalera añade $N-1$ Toffoli y conserva
-productos parciales en un registro mayor. La elección depende de la
-disponibilidad de qubits y del costo físico de las interacciones.
+\subsection{Enrutamiento en topologías físicas y ruido NISQ}
+La Tabla~\ref{tab:topologia} y el panel izquierdo de la Figura~\ref{fig:toporuido} revelan cómo las restricciones geométricas alteran el costo de compilación. En una red \emph{Heavy-Hex}, el contador QFT para $N=16$ pasa de 175 a 332 CX ($+89.7\%$, profundidad 237) debido al acoplamiento estrella entre controles y acumulador. No obstante, la escalera Toffoli también sufre un incremento relativo severo, pasando de 90 a 223 CX ($+147.8\%$, profundidad 220), porque sus 31 qubits deben distribuirse sobre celdas dispersas de grado máximo tres. Además, en procesadores de 20 a 27 qubits físicos, la escalera de 31 qubits resulta inejecutable sin particionamiento, mientras que el contador QFT cabe íntegramente en 20 qubits.
 
-La revisión y la experimentación cumplen funciones distintas. Los artículos
-LUT y Q-Map aportan perspectivas de síntesis; las pruebas propias solo
-implementan la familia de semisumadores y las dos construcciones de
-escalamiento descritas. No se reproducen las ejecuciones en hardware,
-los cifradores ni los bancos de pruebas de los cuatro artículos.
-Asimismo, contar CX en una base de rotaciones continuas no permite inferir
-directamente un conteo $T$ en un régimen tolerante a fallos.
+\begin{table}[tb]
+\centering\small
+\caption{Efecto de la topología física sobre recursos compilados para $N=4,8,16$.}
+\label{tab:topologia}
+\begin{tabular}{@{}rllrrr@{}}
+\toprule
+$N$ & Diseño & Topología & Qubits & CX & Prof.\\\midrule
+\TopologyRows
+\bottomrule
+\end{tabular}
+\end{table}
 
-La simulación exacta no incluye decoherencia, errores de lectura, errores
-de puertas ni conectividad restringida. Un valor de probabilidad cercano
-a uno demuestra consistencia matemática del modelo implementado, no
-fidelidad de una QPU. En una arquitectura con acoplamientos limitados,
-el enrutamiento puede introducir SWAP y modificar la comparación.
-Las fases pequeñas del contador también exigen estudiar precisión o
-aproximaciones antes de extrapolar a tamaños mayores.
+\begin{figure*}[t]
+\centering\includegraphics[width=.96\textwidth]{topologia_ruido.png}
+\caption{Izquierda: sobrecosto de puertas CX en cadena lineal y red \emph{Heavy-Hex} ($N=16$). Derecha: decaimiento exacto de fidelidad de estado bajo ruido despolarizante NISQ ($p_{1\mathrm{q}}=p_{\mathrm{CX}}/10$) para $N=2$ y $N=4$.}
+\label{fig:toporuido}
+\end{figure*}
 
-La escalera conserva entradas y productos parciales, mientras que el contador
-reutiliza una entrada y proporciona una suma. La tabla de escalamiento
-compara la disponibilidad de AND como salida, no interfaces reversibles
-idénticas. Una integración en un algoritmo mayor deberá especificar qué
-registros deben conservarse y cuáles deben descomputarse. Exigir esa limpieza
-puede modificar ancho y profundidad en ambas alternativas.
+El panel derecho de la Figura~\ref{fig:toporuido} cuantifica la penalización física del exceso de puertas entrelazantes mediante simulación exacta por matriz de densidad. Para una tasa típica NISQ $p_{\mathrm{CX}}=1.0\%$, en $N=2$ la fidelidad media alcanza $0.9589$ con Toffoli frente a $0.9246$ con QFT; al escalar a $N=4$, Toffoli mantiene $0.8635$ mientras QFT desciende a $0.7988$ (y a $0.6405$ para $p_{\mathrm{CX}}=2.0\%$). Esto confirma cuantitativamente que ahorrar qubits mediante fases controladas densas reduce la fidelidad mientras la tasa de error de dos qubits domine sobre la escasez de registros.
 
-Por último, los conteos pueden variar al cambiar la versión del compilador,
-el conjunto de puertas o la política de permutaciones. Las dependencias,
-la configuración y las permutaciones se guardan junto con los resultados.
-Las diferencias frente a cifras publicadas deben examinarse bajo esas
-condiciones, en lugar de asumir que implementaciones distintas son una
-reproducción literal del mismo experimento.
+\subsection{Evaluación de QFT aproximada en acumuladores cortos}
+La Tabla~\ref{tab:aqft} evalúa el truncamiento de Coppersmith sobre las 256 entradas de $N=8$ (acumulador de $m=4$ qubits). Suprimir el nivel más fino de rotación interna ($d=1$) reduce las puertas CX de 73 a 69 conservando una probabilidad mínima de éxito de $0.9619$ tanto en peso de Hamming como en AND. Sin embargo, para $d=2$ (61 CX) la exactitud mínima cae a $0.5901$, y para $d=3$ colapsa a $0.0028$. En consecuencia, a diferencia de registros grandes en factorización, los acumuladores aritméticos cortos solo toleran truncamiento de primer orden ($d=1$).
 
-\section{Conclusiones y trabajo pendiente}
-Se transformó el avance bibliográfico sobre circuitos reversibles en un
-estudio con implementación Qiskit, validación y resultados propios.
-Las cinco funciones de dos entradas pasan sus 40 casos de tablas de verdad,
-y la comparación de operadores confirma que las dos realizaciones implementan
-la misma transformación, incluidas sus fases. El contador y la escalera
-superan además \ValidationCases{} casos exhaustivos para 2, 4 y 8 entradas.
+\begin{table}[tb]
+\centering\small
+\caption{Compromiso entre puertas CX y exactitud mínima con QFT aproximada de grado $d$ para $N=8$ (256 entradas).}
+\label{tab:aqft}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Grado $d$ & CX & Prof. & $P_{\min}(s)$ & $P_{\min}(\mathrm{AND})$\\\midrule
+\ApproxQftRows
+\bottomrule
+\end{tabular}
+\end{table}
 
-El análisis de hasta 16 entradas demuestra que el diseño QFT ofrece un ancho
-menor que la escalera considerada para $N\geq4$, pero requiere más CX y mayor profundidad
-en las condiciones utilizadas. Por ello, este avance respalda una evaluación
-con varias métricas y no una afirmación de ventaja general de QFT.
+\subsection{Descomputación de Bennett y validación en Grover}
+Cuando una función booleana debe integrarse como oráculo coherente $U_f\ket{x}\ket{y}=\ket{x}\ket{y\oplus f(x)}$, todos los qubits de trabajo deben devolverse exactamente a $\ket{0}$. La Tabla~\ref{tab:oraculos} y la Figura~\ref{fig:grover} descubren una frontera de Pareto de tres regímenes al comparar diseños limpios para $N=8$:
+\begin{enumerate}
+\item \textbf{Mínimo ancho (\texttt{MCX directo}):} utiliza solo 9 qubits (cero auxiliares de trabajo), pero su descomposición sin ancillas dispara el costo a \textbf{224 CX} y profundidad 183.
+\item \textbf{Equilibrio intermedio (\texttt{QFT + Bennett}):} emplea 13 qubits (4 auxiliares limpios) y requiere \textbf{161 CX} (profundidad 150), reduciendo en $28.1\%$ las puertas CX frente a MCX directo y ahorrando 3 qubits frente a la escalera.
+\item \textbf{Mínimo conteo entrelazante (\texttt{Toffoli + Bennett}):} alcanza \textbf{85 CX} (profundidad 123), pero exige 16 qubits.
+\end{enumerate}
 
-La siguiente etapa contempla simulación con ruido y conectividad de un
-dispositivo especificado, comparación con descomposiciones MCX de pocos
-auxiliares, evaluación de QFT aproximada y descomputación de registros
-residuales. Cualquier resultado físico se documentará con fecha, dispositivo,
-calibración y número de mediciones. Esas actividades permanecen pendientes.
+\begin{table}[tb]
+\centering\small
+\caption{Frontera de recursos en oráculos booleanos limpios con restauración exacta de auxiliares a $\ket{0}$.}
+\label{tab:oraculos}
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+$N$ & Arquitectura de oráculo & Qubits & CX & Prof.\\\midrule
+\CleanOracleRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.96\textwidth]{descomputacion_grover.png}
+\caption{Izquierda: comparación de puertas CX en oráculos reversibles limpios ($N=2,4,8$). Derecha: amplificación de probabilidad en búsqueda de Grover ($N=4$, objetivo $\ket{1111}$), evidenciando la pérdida de interferencia cuando no se descomputan auxiliares.}
+\label{fig:grover}
+\end{figure*}
+
+El panel derecho de la Figura~\ref{fig:grover} valida experimentalmente la necesidad física de la ecuación~\eqref{eq:bennett} al buscar el estado marcado $\ket{1111}$ entre 16 candidatos con $R=3$ iteraciones óptimas de Grover ($N=4$). Tanto \texttt{QFT + Bennett} como \texttt{Toffoli + Bennett} desacoplan sus auxiliares al $100\%$ y alcanzan la probabilidad teórica exacta $\sin^2(7\arcsin(1/4))=\GroverCleanProbPct{}\%$. En cambio, al emplear la escalera Toffoli sin etapa inversa de limpieza, los productos parciales quedan entrelazados con el registro de búsqueda ($P(\text{aux}=\ket{000})=15.45\%$), impidiendo la cancelación destructiva en el operador de difusión y estancando el éxito en $\GroverDirtyProbPct{}\%$.
+
+\section{Discusión y matriz de decisión}
+La evidencia obtenida demuestra que ningún método de síntesis reversible domina simultáneamente todas las métricas cuánticas. Mientras Kaltehei et al.\ \cite{kaltehei2026} enfatizan la compacidad espacial del acumulador de Fourier, nuestros experimentos bajo topología \emph{Heavy-Hex} y canales de Kraus precisan las condiciones exactas de conveniencia arquitectónica:
+\begin{itemize}
+\item \textbf{Régimen limitado por qubits o con necesidad de peso de Hamming:} el contador QFT es preferible cuando el procesador dispone de pocos qubits físicos (p.\ ej., caber en 20 qubits frente a 31 en $N=16$), cuando el algoritmo requiere simultáneamente suma/conteo de población y paridad, o cuando se necesita un oráculo limpio con menos CX que una puerta MCX sin auxiliares ($161$ frente a $224$ CX en $N=8$).
+\item \textbf{Régimen limitado por ruido de dos qubits con auxiliares holgados:} la escalera Toffoli con descomputación de Bennett minimiza las puertas CX y preserva mayor fidelidad bajo ruido despolarizante NISQ ($0.8635$ frente a $0.7988$ para $p_{\mathrm{CX}}=1\%$ en $N=4$).
+\end{itemize}
+Como limitación metodológica explícita, los experimentos de ruido emplean un modelo despolarizante homogéneo sobre CPU y no sustituyen la caracterización dependiente de frecuencia, tiempos $T_1/T_2$ y errores correlacionados de lectura de una QPU criogénica específica. Asimismo, el conteo CX en la base continua $\{U,\mathrm{CX}\}$ constituye una métrica NISQ que difiere del conteo discreto de puertas $T$ requerido en arquitecturas tolerantes a fallos con códigos correctores \cite{clarino2025,maslov2016}. La Tabla~\ref{tab:decision} resume los criterios prácticos de selección derivados de los resultados.
+
+\begin{table}[tb]
+\centering\small
+\caption{Matriz de diagnóstico y selección arquitectónica para lógica booleana cuántica.}
+\label{tab:decision}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.48cm}>{\raggedright\arraybackslash}p{2.36cm}>{\raggedright\arraybackslash}p{2.70cm}@{}}
+\toprule
+Escenario físico & Diseño óptimo & Evidencia propia\\\midrule
+Chip pequeño o conteo $s$ & Contador QFT & $20$ vs.\ $31$ qubits ($N=16$) + peso de Hamming.\\
+Alta tasa $p_{\mathrm{CX}}$ NISQ & Escalera Toffoli & Fidelidad $0.8635$ vs.\ $0.7988$ ($N=4$, $1\%$).\\
+Oráculo limpio equilibrado & QFT + Bennett & $13$ qubits y $161$ CX vs.\ $224$ CX de MCX ($N=8$).\\
+Cero auxiliares extras & MCX directo & $N+1$ qubits, alto costo CX para $N\geq8$.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusiones}
+\begin{enumerate}
+\item Se validó de forma reproducible que la plantilla reversible basada en semisumador QFT y su contraparte Toffoli/CNOT implementan exactamente el mismo operador unitario de tres qubits para AND, NAND, OR, NOR y XOR ($\varepsilon_{\max}=\texttt{\MaxUnitaryError{}}<10^{-10}$), superando \TotalVerifiedCases{} verificaciones ideales entre tablas de dos entradas y escalamiento multientrada ($N=2,4,8$).
+\item En escalamiento hasta $N=16$, el contador de población QFT reduce el ancho del registro en $35.5\%$ (20 frente a 31 qubits) y calcula simultáneamente el peso de Hamming, a cambio de incrementar las puertas CX tanto en conectividad ideal (175 frente a 90) como en topología física \emph{Heavy-Hex} (332 frente a 223, con profundidades convergentes de 237 y 220).
+\item La simulación exacta por matriz de densidad confirma que el mayor número de puertas CX del diseño QFT acelera la pérdida de fidelidad frente a ruido despolarizante NISQ ($0.7988$ frente a $0.8635$ en $N=4$ con $p_{\mathrm{CX}}=1\%$), mientras que la QFT aproximada en acumuladores cortos ($N=8$) solo es viable en grado $d=1$ ($96.19\%$ de exactitud mínima) antes de degradarse severamente para $d\geq2$.
+\item Al construir oráculos booleanos reversibles limpios mediante descomputación de Bennett, la arquitectura QFT establece una solución intermedia eficiente en la frontera de Pareto ($13$ qubits y $161$ CX en $N=8$, superando los $224$ CX de MCX sin auxiliares), y se demostró que omitir dicha descomputación destruye la interferencia cuántica en el algoritmo de Grover, reduciendo la probabilidad del estado objetivo $\ket{1111}$ desde $\GroverCleanProbPct{}\%$ hasta $\GroverDirtyProbPct{}\%$.
+\end{enumerate}
 
 \section{Material reproducible}
-El código principal es \texttt{proyecto/experimento.py}; su ejecución desde
-la raíz con \texttt{python -m proyecto.experimento} genera tablas CSV,
-métricas JSON, diagramas, un circuito OpenQASM~3 y el archivo de macros
-\texttt{resultados.tex}. El artículo incorpora esas macros y figuras para
-mantener las cifras sincronizadas. El repositorio incluye instrucciones de
-instalación y 12 pruebas automatizadas. El paquete de Overleaf contiene
-\texttt{main.tex}, la bibliografía y todos los recursos del documento.
+Todo el código fuente, pruebas automatizadas (20 tests con \texttt{pytest}), datos CSV/JSON, circuito OpenQASM~3, macros LaTeX (\texttt{resultados.tex}), script de ejecución guiada paso a paso (\texttt{python -m proyecto.demo\_exposicion}) y simulador visual interactivo (\texttt{visor\_interactivo.html}) se encuentran disponibles en el repositorio del proyecto (\url{https://github.com/lovito99/proyectocuantica}), permitiendo regenerar íntegramente las cifras y figuras de este artículo sin credenciales externas.
 
-\clearpage
-\bibliographystyle{IEEEtran}
+\bibliographystyle{unsrt}
 \bibliography{referencias}
 \end{document}

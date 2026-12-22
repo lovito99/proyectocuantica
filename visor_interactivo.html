@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Interactivo — Circuitos Cuánticos Reversibles (UNSAAC · Grupo 2)</title>
+<style>
+  :root {
+    --bg-grid: #F5F4EE;
+    --card-bg: #FFFFFF;
+    --navy: #102A43;
+    --teal: #1E6B7B;
+    --amber: #D97724;
+    --wine: #800A12;
+    --ink: #1F2933;
+    --muted: #52606D;
+    --line: #BCCCDC;
+    --ok: #1B7F5C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-grid);
+    background-image:
+      linear-gradient(to right, rgba(16,42,67,0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(16,42,67,0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: linear-gradient(90deg, #3B1E08 0%, var(--wine) 55%, var(--navy) 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 3px solid var(--amber);
+  }
+  header h1 { font-size: 1.18rem; letter-spacing: 0.3px; }
+  header .sub { font-size: 0.82rem; opacity: 0.9; margin-top: 2px; }
+  .badge-group {
+    font-family: Consolas, monospace;
+    font-size: 0.78rem;
+    background: rgba(255,255,255,0.14);
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.28);
+  }
+  nav.tabs {
+    display: flex;
+    gap: 8px;
+    padding: 12px 24px 0;
+    border-bottom: 2px solid var(--line);
+    background: rgba(255,255,255,0.65);
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    border-bottom: none;
+    background: #E6E8E6;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border-radius: 6px 6px 0 0;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--bg-grid);
+    color: var(--wine);
+    border-top: 3px solid var(--wine);
+    transform: translateY(2px);
+  }
+  main { flex: 1; padding: 20px 24px; max-width: 1360px; width: 100%; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 380px 1fr; gap: 18px; }
+  @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+  .box {
+    background: var(--card-bg);
+    border: 1.5px solid var(--navy);
+    padding: 16px;
+    position: relative;
+    box-shadow: 0 3px 10px rgba(16,42,67,0.06);
+  }
+  .box-tag {
+    display: inline-block;
+    font-family: Consolas, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 0.7px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .control-group { margin-bottom: 14px; }
+  .control-group label {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 13px;
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.83rem;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .pill.on { background: var(--navy); color: #fff; }
+  .pill.wine.on { background: var(--wine); border-color: var(--wine); color: #fff; }
+  .pill.teal.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  input[type="range"] { width: 100%; accent-color: var(--wine); cursor: pointer; }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: #F8FAFC;
+    border-left: 4px solid var(--teal);
+    padding: 10px 12px;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .kpi.alert { border-left-color: var(--amber); }
+  .kpi.wine { border-left-color: var(--wine); }
+  .kpi .val { font-size: 1.35rem; font-weight: 800; color: var(--navy); font-family: Consolas, monospace; }
+  .kpi .lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .formula-bar {
+    font-family: Consolas, "Courier New", monospace;
+    background: var(--navy);
+    color: #F0F4F8;
+    padding: 11px 14px;
+    border-radius: 4px;
+    font-size: 0.86rem;
+    margin-bottom: 14px;
+    overflow-x: auto;
+  }
+  .phasor-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .phasor-card {
+    border: 1px solid var(--line);
+    background: #FCFBF7;
+    padding: 8px;
+    text-align: center;
+  }
+  .phasor-card h4 { font-family: Consolas, monospace; font-size: 0.84rem; color: var(--navy); }
+  .phasor-card .amp { font-family: Consolas, monospace; font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+  table.clean {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    margin-top: 8px;
+  }
+  table.clean th, table.clean td {
+    border: 1px solid #CBD5E1;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  table.clean th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+  table.clean tr.hl { background: #FEF3C7; font-weight: 700; }
+  .callout {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #FFFBEB;
+    border: 1.5px solid var(--amber);
+    font-size: 0.84rem;
+    color: #78350F;
+  }
+  footer {
+    text-align: center;
+    padding: 10px 20px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    background: rgba(255,255,255,0.7);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SIMULADOR INTERACTIVO: CIRCUITOS CUÁNTICOS REVERSIBLES (QFT vs. TOFFOLI)</h1>
+    <div class="sub">UNSAAC · Escuela Profesional de Ingeniería Informática y de Sistemas · IF460AIN (2026-II)</div>
+  </div>
+  <div class="badge-group">GRUPO 2 · Carpio Hermoza · Molocho Condori · Vitorino Marín</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">1. Semisumador y Fases QFT Paso a Paso</button>
+  <button class="tab-btn" onclick="switchTab(1)">2. Escalamiento, Topología Física y Ruido NISQ</button>
+  <button class="tab-btn" onclick="switchTab(2)">3. Descomputación de Bennett y Oráculo en Grover</button>
+</nav>
+
+<main>
+  <!-- TAB 1 -->
+  <section class="panel active" id="tab-0">
+    <div class="grid-2">
+      <div class="box">
+        <span class="box-tag">[ PANEL DE CONTROL DE REGISTROS ]</span>
+        <div class="control-group">
+          <label>Función Booleana (salida siempre en q₁):</label>
+          <div class="btn-row" id="gate-btns">
+            <button class="pill wine on" onclick="setGate('AND')">AND</button>
+            <button class="pill wine" onclick="setGate('NAND')">NAND</button>
+            <button class="pill wine" onclick="setGate('OR')">OR</button>
+            <button class="pill wine" onclick="setGate('NOR')">NOR</button>
+            <button class="pill wine" onclick="setGate('XOR')">XOR</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Modo de Entrada (q₀ = a, q₁ = c, q₂ = b):</label>
+          <div class="btn-row">
+            <button class="pill teal on" id="mode-basis" onclick="setInputMode('basis')">Base Computacional</button>
+            <button class="pill teal" id="mode-super" onclick="setInputMode('super')">Superposición H⊗H</button>
+          </div>
+        </div>
+
+        <div class="control-group" id="basis-controls">
+          <label>Valores Binarios Iniciales:</label>
+          <div class="btn-row">
+            <button class="pill" id="btn-a" onclick="toggleBit('a')">a (q₀) = 1</button>
+            <button class="pill" id="btn-b" onclick="toggleBit('b')">b (q₂) = 1</button>
+            <button class="pill" id="btn-c" onclick="toggleBit('c')">c (q₁ aux) = 0</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Etapa de Evolución Unitaria QFT: <span id="stage-lbl">Paso 3 — Salida Final</span></label>
+          <input type="range" id="stage-slider" min="0" max="3" step="1" value="3" oninput="setStage(this.value)">
+          <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--muted);margin-top:4px;">
+            <span>0: |ψ₀⟩</span><span>1: QFT₂</span><span>2: Fases D_b</span><span>3: QFT₂† + Post</span>
+          </div>
+        </div>
+
+        <span class="box-tag" style="margin-top:6px;">[ TABLA DE VERDAD EN VIVO ]</span>
+        <table class="clean" id="truth-table">
+          <thead><tr><th>a</th><th>b</th><th>Salida q₁ (<span id="th-gate">AND</span>)</th><th>Estado |q₂q₁q₀⟩</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <span class="box-tag">[ EVOLUCIÓN DE AMPLITUDES, FASES DE FOURIER Y RECURSOS COMPILADOS ]</span>
+        <div class="formula-bar" id="state-formula">|ψ⟩ = |110⟩</div>
+
+        <div class="kpi-row">
+          <div class="kpi wine"><div class="val" id="kpi-out">1</div><div class="lbl">Salida Lógica en q₁</div></div>
+          <div class="kpi"><div class="val">5 vs 9</div><div class="lbl">CX (Toffoli vs QFT)</div></div>
+          <div class="kpi"><div class="val">11 vs 19</div><div class="lbl">Profundidad {U, CX}</div></div>
+          <div class="kpi alert"><div class="val">2.02e-15</div><div class="lbl">Error Unitario ‖ΔU‖ₘₐₓ</div></div>
+        </div>
+
+        <span class="box-tag">[ BRÚJULA DE FASES DEL ACUMULADOR |q₁q₀⟩ EN BASE DE FOURIER (M = 4) ]</span>
+        <div class="phasor-grid" id="phasor-container"></div>
+
+        <span class="box-tag" style="margin-top:8px;">[ DISTRIBUCIÓN DE PROBABILIDADES EN LOS 8 ESTADOS |q₂q₁q₀⟩ ]</span>
+        <svg id="svg-bars-8" viewBox="0 0 680 185" style="width:100%;height:auto;border:1px solid #E2E8F0;background:#FCFBF7;"></svg>
+
+        <div class="callout" id="stage-explain"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="panel" id="tab-1">
+    <div class="grid-2">
+      <div class="box">
+        <span class="box-tag">[ PARÁMETROS DE ESCALAMIENTO Y HARDWARE NISQ ]</span>
+        <div class="control-group">
+          <label>Número de Entradas Booleanas (N = 2ᵏ):</label>
+          <div class="btn-row" id="n-btns">
+            <button class="pill wine" onclick="setN(2)">N = 2</button>
+            <button class="pill wine" onclick="setN(4)">N = 4</button>
+            <button class="pill wine" onclick="setN(8)">N = 8</button>
+            <button class="pill wine on" onclick="setN(16)">N = 16</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Topología de Conectividad Física (Transpilación Nivel 3):</label>
+          <div class="btn-row" id="topo-btns">
+            <button class="pill teal on" onclick="setTopo('ideal')">Ideal (All-to-All)</button>
+            <button class="pill teal" onclick="setTopo('heavyhex')">IBM Heavy-Hex</button>
+            <button class="pill teal" onclick="setTopo('lineal')">Cadena Lineal 1D</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Error Despolarizante por Puerta CX (p_CX): <span id="noise-lbl">1.0 %</span></label>
+          <input type="range" id="noise-slider" min="0" max="3" step="0.1" value="1.0" oninput="setNoise(this.value)">
+          <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--muted);margin-top:4px;">
+            <span>0.0 % (Ideal)</span><span>1.0 % (NISQ típico)</span><span>3.0 % (Alto ruido)</span>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Compromiso Fundamental:</strong> El contador QFT ahorra hasta <strong>35.5 % de qubits</strong> en N=16 (20 vs. 31) y calcula todo el peso de Hamming, pero sus fases controladas de largo alcance requieren más puertas CX y SWAPs en topologías físicas restringidas.
+        </div>
+      </div>
+
+      <div class="box">
+        <span class="box-tag">[ COMPARACIÓN MULTIMÉTRICA: CONTADOR QFT (N + log₂N) vs. ESCALERA TOFFOLI (2N - 1) ]</span>
+        <div class="kpi-row">
+          <div class="kpi"><div class="val" id="sc-qubits">20 vs 31</div><div class="lbl">Qubits (QFT vs Toffoli)</div></div>
+          <div class="kpi wine"><div class="val" id="sc-cx">175 vs 90</div><div class="lbl">Puertas CX Compiladas</div></div>
+          <div class="kpi"><div class="val" id="sc-depth">118 vs 95</div><div class="lbl">Profundidad de Circuito</div></div>
+          <div class="kpi alert"><div class="val" id="sc-fid">26.6% vs 50.6%</div><div class="lbl" id="sc-fid-lbl">Fidelidad NISQ (QFT vs Tof)</div></div>
+        </div>
+
+        <svg id="svg-scaling" viewBox="0 0 720 290" style="width:100%;height:auto;border:1px solid #E2E8F0;background:#FCFBF7;"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="panel" id="tab-2">
+    <div class="grid-2">
+      <div class="box">
+        <span class="box-tag">[ ORÁCULO BOOLEANO REVERSIBLE EN BÚSQUEDA DE GROVER (N = 4, ESTADO OBJETIVO |1111⟩) ]</span>
+        <div class="control-group">
+          <label>Diseño del Oráculo Booleano U_f:</label>
+          <div class="btn-row">
+            <button class="pill wine on" id="orc-qft" onclick="setOracle('qft_clean')">QFT + Descomputación Bennett</button>
+            <button class="pill wine" id="orc-tof" onclick="setOracle('tof_clean')">Toffoli + Descomputación Bennett</button>
+            <button class="pill wine" id="orc-dirty" onclick="setOracle('tof_dirty')">Escalera Sucia (Sin Descomputar)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Iteraciones de Amplificación de Grover (R): <span id="grov-iter-lbl">3 iteraciones (Óptimo)</span></label>
+          <input type="range" id="grover-slider" min="0" max="4" step="1" value="3" oninput="setGroverIter(this.value)">
+          <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--muted);margin-top:4px;">
+            <span>0 (Uniforme 6.25%)</span><span>1</span><span>2</span><span>3 (Óptimo 96.13%)</span><span>4 (Sobre-rotación)</span>
+          </div>
+        </div>
+
+        <div class="callout" id="grover-explain"></div>
+      </div>
+
+      <div class="box">
+        <span class="box-tag">[ AMPLIFICACIÓN DE AMPLITUDES EN LOS 16 ESTADOS DE BÚSQUEDA (|0000⟩ A |1111⟩) ]</span>
+        <div class="kpi-row">
+          <div class="kpi wine"><div class="val" id="grov-p">96.13 %</div><div class="lbl">Probabilidad P(|1111⟩)</div></div>
+          <div class="kpi"><div class="val" id="grov-anc">|0...0⟩ (100%)</div><div class="lbl">Estado de Auxiliares</div></div>
+          <div class="kpi alert"><div class="val" id="grov-q">8 qubits</div><div class="lbl">Ancho Total del Oráculo</div></div>
+        </div>
+
+        <svg id="svg-grover" viewBox="0 0 720 265" style="width:100%;height:auto;border:1px solid #E2E8F0;background:#FCFBF7;"></svg>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Código verificable localmente con <code>python -m proyecto.experimento</code> y <code>python -m proyecto.demo_exposicion</code> · Qiskit 2.6.2 · UNSAAC 2026-II
+</footer>
+
+<script>
+const state = {
+  gate: 'AND', mode: 'basis', a: 1, b: 1, c: 0, stage: 3,
+  N: 16, topo: 'ideal', pCx: 1.0,
+  oracle: 'qft_clean', groverIter: 3
+};
+
+// Métricas sincronizadas con Qiskit 2.6.2 (seed=42, opt=3)
+const SCALING_DATA = {
+  ideal: {
+    2:  { qQ: 3,  qT: 3,  cxQ: 9,   cxT: 6,   dQ: 19,  dT: 11 },
+    4:  { qQ: 6,  qT: 7,  cxQ: 27,  cxT: 18,  dQ: 38,  dT: 23 },
+    8:  { qQ: 11, qT: 15, cxQ: 73,  cxT: 42,  dQ: 70,  dT: 47 },
+    16: { qQ: 20, qT: 31, cxQ: 175, cxT: 90,  dQ: 118, dT: 95 }
+  },
+  heavyhex: {
+    2:  { qQ: 3,  qT: 3,  cxQ: 12,  cxT: 9,   dQ: 23,  dT: 15 },
+    4:  { qQ: 6,  qT: 7,  cxQ: 43,  cxT: 29,  dQ: 59,  dT: 37 },
+    8:  { qQ: 11, qT: 15, cxQ: 152, cxT: 84,  dQ: 142, dT: 93 },
+    16: { qQ: 20, qT: 31, cxQ: 332, cxT: 223, dQ: 237, dT: 220 }
+  },
+  lineal: {
+    2:  { qQ: 3,  qT: 3,  cxQ: 12,  cxT: 9,   dQ: 23,  dT: 15 },
+    4:  { qQ: 6,  qT: 7,  cxQ: 50,  cxT: 27,  dQ: 59,  dT: 33 },
+    8:  { qQ: 11, qT: 15, cxQ: 125, cxT: 61,  dQ: 108, dT: 68 },
+    16: { qQ: 20, qT: 31, cxQ: 292, cxT: 133, dQ: 203, dT: 140 }
+  }
+};
+
+// Fidelidad exacta por matriz de densidad y operadores de Kraus (ruido_nisq.csv, conectividad ideal)
+const EXACT_NOISE_IDEAL = {
+  2: {
+    pts: [0.0, 0.5, 1.0, 2.0, 3.0],
+    QFT: [1.0, 0.961480, 0.924622, 0.855626, 0.792500],
+    Toffoli: [1.0, 0.979216, 0.958858, 0.919392, 0.881544]
+  },
+  4: {
+    pts: [0.0, 0.5, 1.0, 2.0, 3.0],
+    QFT: [1.0, 0.893398, 0.798839, 0.640496, 0.515736],
+    Toffoli: [1.0, 0.929183, 0.863474, 0.745946, 0.644792]
+  }
+};
+
+const GROVER_CLEAN = {
+  0: { pTarget: 0.062500, pOther: 0.062500 },
+  1: { pTarget: 0.472656, pOther: (1 - 0.472656) / 15 },
+  2: { pTarget: 0.908447, pOther: (1 - 0.908447) / 15 },
+  3: { pTarget: 0.961319, pOther: (1 - 0.961319) / 15 },
+  4: { pTarget: 0.581704, pOther: (1 - 0.581704) / 15 }
+};
+
+// Simulación exacta en JS para 3 qubits (estado de 8 complejos)
+function cAdd(x, y) { return [x[0]+y[0], x[1]+y[1]]; }
+function cMul(x, y) { return [x[0]*y[0] - x[1]*y[1], x[0]*y[1] + x[1]*y[0]]; }
+function cExp(theta) { return [Math.cos(theta), Math.sin(theta)]; }
+function cAbs2(x) { return x[0]*x[0] + x[1]*x[1]; }
+
+function applyX(sv, q) {
+  const out = sv.map(v => [v[0], v[1]]);
+  for (let i = 0; i < 8; i++) {
+    if (((i >> q) & 1) === 0) {
+      const j = i | (1 << q);
+      out[i] = sv[j]; out[j] = sv[i];
+    }
+  }
+  return out;
+}
+function applySWAP(sv, qA, qB) {
+  const out = sv.map(v => [v[0], v[1]]);
+  for (let i = 0; i < 8; i++) {
+    const bA = (i >> qA) & 1, bB = (i >> qB) & 1;
+    if (bA !== bB) {
+      const j = i ^ (1 << qA) ^ (1 << qB);
+      out[i] = sv[j];
+    }
+  }
+  return out;
+}
+function applyQFT2(sv, inverse) {
+  const out = Array.from({length: 8}, () => [0, 0]);
+  const sgn = inverse ? -1 : 1;
+  for (let b = 0; b < 2; b++) {
+    for (let k = 0; k < 4; k++) {
+      let sum = [0, 0];
+      for (let t = 0; t < 4; t++) {
+        const idx = t + 4 * b;
+        const ph = cExp(sgn * 2 * Math.PI * t * k / 4);
+        sum = cAdd(sum, cMul(sv[idx], ph));
+      }
+      out[k + 4 * b] = [sum[0] * 0.5, sum[1] * 0.5];
+    }
+  }
+  return out;
+}
+function applyCP(sv, ctrl, tgt, theta) {
+  return sv.map((amp, idx) => {
+    if (((idx >> ctrl) & 1) && ((idx >> tgt) & 1)) return cMul(amp, cExp(theta));
+    return amp;
+  });
+}
+
+function simulate3Q(a, b, c, gate, mode, stage) {
+  let sv = Array.from({length: 8}, () => [0, 0]);
+  if (mode === 'super') {
+    for (const aa of [0, 1]) for (const bb of [0, 1]) sv[aa + 2*c + 4*bb] = [0.5, 0];
+  } else {
+    sv[a + 2*c + 4*b] = [1, 0];
+  }
+  if (stage === 0) return sv;
+  if (gate === 'OR' || gate === 'NOR') { sv = applyX(sv, 0); sv = applyX(sv, 2); }
+  sv = applyQFT2(sv, false);
+  if (stage === 1) return sv;
+  sv = applyCP(sv, 2, 0, Math.PI / 2);
+  sv = applyCP(sv, 2, 1, Math.PI);
+  if (stage === 2) return sv;
+  sv = applyQFT2(sv, true);
+  if (gate === 'NAND' || gate === 'OR') sv = applyX(sv, 1);
+  if (gate === 'XOR') sv = applySWAP(sv, 0, 1);
+  return sv;
+}
+
+function boolFn(gate, a, b) {
+  if (gate === 'AND') return a & b;
+  if (gate === 'NAND') return 1 - (a & b);
+  if (gate === 'OR') return a | b;
+  if (gate === 'NOR') return 1 - (a | b);
+  return a ^ b;
+}
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  renderAll();
+}
+
+function setGate(g) {
+  state.gate = g;
+  document.querySelectorAll('#gate-btns .pill').forEach(b => b.classList.toggle('on', b.textContent === g));
+  renderTab1();
+}
+function setInputMode(m) {
+  state.mode = m;
+  document.getElementById('mode-basis').classList.toggle('on', m === 'basis');
+  document.getElementById('mode-super').classList.toggle('on', m === 'super');
+  document.getElementById('basis-controls').style.opacity = m === 'basis' ? '1' : '0.45';
+  renderTab1();
+}
+function toggleBit(k) {
+  if (state.mode !== 'basis') setInputMode('basis');
+  state[k] = 1 - state[k];
+  renderTab1();
+}
+function setStage(v) { state.stage = parseInt(v, 10); renderTab1(); }
+
+function renderTab1() {
+  document.getElementById('btn-a').textContent = `a (q₀) = ${state.a}`;
+  document.getElementById('btn-b').textContent = `b (q₂) = ${state.b}`;
+  document.getElementById('btn-c').textContent = `c (q₁ aux) = ${state.c}`;
+  document.getElementById('btn-a').classList.toggle('on', state.a === 1);
+  document.getElementById('btn-b').classList.toggle('on', state.b === 1);
+  document.getElementById('btn-c').classList.toggle('on', state.c === 1);
+  document.getElementById('th-gate').textContent = state.gate;
+
+  const stageNames = [
+    'Paso 0 — Estado Inicial |ψ₀⟩',
+    'Paso 1 — Tras QFT₂ en Acumulador |q₁q₀⟩',
+    'Paso 2 — Tras Rotaciones de Fase Controladas P(π/2) y P(π)',
+    'Paso 3 — Tras QFT₂† Inversa y Salida Lógica en q₁'
+  ];
+  const stageNotes = [
+    '<strong>Paso 0 (Preparación):</strong> Los registros se inicializan en la base computacional (o en superposición uniforme con puertas Hadamard H en q₀ y q₂).',
+    '<strong>Paso 1 (Codificación en Fourier):</strong> QFT₂ lleva el acumulador |t⟩ a una superposición de 4 ondas de igual magnitud (0.5) cuyas fases codifican el valor de a.',
+    '<strong>Paso 2 (Suma por Desplazamiento de Fase):</strong> Si el control b = 1, CP(π/2) rota +90° los estados con q₀=1 y CP(π) rota +180° los estados con q₁=1, desplazando la frecuencia armónica sin usar compuerta Toffoli.',
+    '<strong>Paso 3 (Interferencia y Lectura):</strong> QFT₂† provoca interferencia constructiva en |(t + b) mod 4⟩ e interferencia destructiva (amplitud 0) en los demás estados, dejando la salida booleana exacta en q₁.'
+  ];
+  document.getElementById('stage-lbl').textContent = stageNames[state.stage];
+  document.getElementById('stage-explain').innerHTML = stageNotes[state.stage];
+
+  const sv = simulate3Q(state.a, state.b, state.c, state.gate, state.mode, state.stage);
+
+  // Formula bar
+  const terms = [];
+  sv.forEach((amp, i) => {
+    const mag = Math.hypot(amp[0], amp[1]);
+    if (mag > 1e-6) {
+      const bits = ((i>>2)&1).toString() + ((i>>1)&1).toString() + (i&1).toString();
+      const ang = Math.round(Math.atan2(amp[1], amp[0]) * 180 / Math.PI);
+      const phStr = ang === 0 ? '' : (ang === 180 || ang === -180 ? '-' : `e^(i·${ang}°)·`);
+      terms.push(`${phStr === '-' ? '-' : phStr}${mag.toFixed(2)}|${bits}⟩`);
+    }
+  });
+  document.getElementById('state-formula').textContent = `|ψ_${state.stage}⟩ = ` + terms.join(' + ').replace(/\+ -/g, '- ');
+
+  // KPI output
+  if (state.mode === 'super') {
+    let p1 = 0;
+    sv.forEach((amp, i) => { if ((i >> 1) & 1) p1 += cAbs2(amp); });
+    document.getElementById('kpi-out').textContent = `P(q₁=1)=${(p1*100).toFixed(0)}%`;
+  } else {
+    document.getElementById('kpi-out').textContent = state.c === 0 ? `${boolFn(state.gate, state.a, state.b)}` : `mod 4`;
+  }
+
+  // Phasors for accumulator slice (using active b in basis mode, or b=1 slice in super mode)
+  const bSlice = state.mode === 'basis' ? state.b : 1;
+  const pc = document.getElementById('phasor-container');
+  pc.innerHTML = '';
+  for (let k = 0; k < 4; k++) {
+    const amp = sv[k + 4 * bSlice];
+    const mag = Math.hypot(amp[0], amp[1]);
+    const ang = Math.atan2(amp[1], amp[0]);
+    const deg = Math.round(ang * 180 / Math.PI);
+    const x2 = 36 + 26 * Math.min(1, mag) * Math.cos(ang);
+    const y2 = 36 - 26 * Math.min(1, mag) * Math.sin(ang);
+    const kBits = ((k>>1)&1).toString() + (k&1).toString();
+    pc.innerHTML += `
+      <div class="phasor-card">
+        <h4>|q₁q₀⟩ = |${kBits}⟩</h4>
+        <svg viewBox="0 0 72 72" width="68" height="68">
+          <circle cx="36" cy="36" r="26" fill="none" stroke="#CBD5E1" stroke-width="1.2"/>
+          <line x1="10" y1="36" x2="62" y2="36" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="36" y1="10" x2="36" y2="62" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="36" y1="36" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${mag>0.01?'#800A12':'#94A3B8'}" stroke-width="2.6"/>
+          <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${mag>0.01?3.5:1.5}" fill="#D97724"/>
+        </svg>
+        <div class="amp">|α|=${mag.toFixed(2)} · φ=${mag>0.01?deg+'°':'0°'}</div>
+      </div>`;
+  }
+
+  // 8-bar SVG
+  const svg8 = document.getElementById('svg-bars-8');
+  let barsHtml = `<line x1="48" y1="150" x2="655" y2="150" stroke="#102A43" stroke-width="1.5"/>`;
+  for (let i = 0; i < 8; i++) {
+    const p = cAbs2(sv[i]);
+    const h = Math.max(0, p * 120);
+    const x = 66 + i * 73;
+    const bits = ((i>>2)&1).toString() + ((i>>1)&1).toString() + (i&1).toString();
+    const q1 = (i >> 1) & 1;
+    const col = q1 ? '#800A12' : '#1E6B7B';
+    barsHtml += `
+      <rect x="${x}" y="${150 - h}" width="42" height="${h}" fill="${col}" rx="2"/>
+      <text x="${x + 21}" y="${144 - h}" text-anchor="middle" font-size="11" font-family="Consolas" fill="#102A43">${(p*100).toFixed(1)}%</text>
+      <text x="${x + 21}" y="168" text-anchor="middle" font-size="12" font-weight="bold" font-family="Consolas" fill="#102A43">|${bits}⟩</text>`;
+  }
+  svg8.innerHTML = barsHtml;
+
+  // Truth table
+  const tb = document.querySelector('#truth-table tbody');
+  tb.innerHTML = '';
+  for (const [aa, bb] of [[0,0],[0,1],[1,0],[1,1]]) {
+    const svRow = simulate3Q(aa, bb, 0, state.gate, 'basis', 3);
+    let idxMax = 0;
+    svRow.forEach((amp, i) => { if (cAbs2(amp) > cAbs2(svRow[idxMax])) idxMax = i; });
+    const bits = ((idxMax>>2)&1).toString() + ((idxMax>>1)&1).toString() + (idxMax&1).toString();
+    const hl = (state.mode === 'basis' && state.c === 0 && state.a === aa && state.b === bb) ? 'class="hl"' : '';
+    tb.innerHTML += `<tr ${hl}><td>${aa}</td><td>${bb}</td><td>${boolFn(state.gate, aa, bb)}</td><td>|${bits}⟩</td></tr>`;
+  }
+}
+
+function setN(n) {
+  state.N = n;
+  document.querySelectorAll('#n-btns .pill').forEach(b => b.classList.toggle('on', b.textContent.includes(`= ${n}`)));
+  renderTab2();
+}
+function setTopo(t) {
+  state.topo = t;
+  const map = { ideal: 'Ideal', heavyhex: 'Heavy-Hex', lineal: 'Lineal' };
+  document.querySelectorAll('#topo-btns .pill').forEach(b => b.classList.toggle('on', b.textContent.includes(map[t])));
+  renderTab2();
+}
+function setNoise(val) { state.pCx = parseFloat(val); renderTab2(); }
+
+function estFidelity(cx, gates, pCxPct) {
+  const p2 = pCxPct / 100.0;
+  const p1 = p2 / 10.0;
+  const uGates = Math.max(0, gates - cx);
+  return Math.pow(1 - 0.75 * p2, cx) * Math.pow(1 - 0.5 * p1, uGates);
+}
+
+function interpExact(n, method, pCxPct) {
+  const table = EXACT_NOISE_IDEAL[n];
+  if (!table) return null;
+  const xs = table.pts, ys = table[method];
+  if (pCxPct <= xs[0]) return ys[0];
+  if (pCxPct >= xs[xs.length - 1]) return ys[ys.length - 1];
+  for (let i = 0; i < xs.length - 1; i++) {
+    if (pCxPct >= xs[i] && pCxPct <= xs[i + 1]) {
+      const t = (pCxPct - xs[i]) / (xs[i + 1] - xs[i]);
+      return ys[i] * Math.pow(ys[i + 1] / ys[i], t);
+    }
+  }
+  return ys[ys.length - 1];
+}
+
+function getFidelityPair(topo, n, d, pCxPct) {
+  if (topo === 'ideal' && EXACT_NOISE_IDEAL[n]) {
+    return [interpExact(n, 'QFT', pCxPct), interpExact(n, 'Toffoli', pCxPct), true];
+  }
+  return [estFidelity(d.cxQ, d.cxQ * 2.5, pCxPct), estFidelity(d.cxT, d.cxT * 2.3, pCxPct), false];
+}
+
+function renderTab2() {
+  document.getElementById('noise-lbl').textContent = `${state.pCx.toFixed(1)} %`;
+  const d = SCALING_DATA[state.topo][state.N];
+  const [fQ, fT, isExact] = getFidelityPair(state.topo, state.N, d, state.pCx);
+  document.getElementById('sc-qubits').textContent = `${d.qQ} vs ${d.qT}`;
+  document.getElementById('sc-cx').textContent = `${d.cxQ} vs ${d.cxT}`;
+  document.getElementById('sc-depth').textContent = `${d.dQ} vs ${d.dT}`;
+  document.getElementById('sc-fid').textContent = `${(fQ*100).toFixed(2)}% vs ${(fT*100).toFixed(2)}%`;
+  document.getElementById('sc-fid-lbl').textContent = isExact ? 'Fidelidad Exacta Kraus' : 'Fidelidad Estimada NISQ';
+
+  const svg = document.getElementById('svg-scaling');
+  const Ns = [2, 4, 8, 16];
+  const maxCx = 430;
+  let html = `
+    <text x="190" y="24" text-anchor="middle" font-size="12" font-weight="bold" fill="#102A43">Puertas CX vs. Entradas N (${state.topo.toUpperCase()})</text>
+    <text x="540" y="24" text-anchor="middle" font-size="12" font-weight="bold" fill="#102A43">Curva de Fidelidad NISQ para N = ${state.N}</text>
+    <line x1="50" y1="240" x2="330" y2="240" stroke="#102A43" stroke-width="1.5"/>
+    <line x1="50" y1="45" x2="50" y2="240" stroke="#102A43" stroke-width="1.5"/>
+    <line x1="400" y1="240" x2="690" y2="240" stroke="#102A43" stroke-width="1.5"/>
+    <line x1="400" y1="45" x2="400" y2="240" stroke="#102A43" stroke-width="1.5"/>`;
+
+  // Left chart: CX scaling
+  let ptsQ = [], ptsT = [];
+  Ns.forEach((n, idx) => {
+    const x = 65 + idx * 82;
+    const row = SCALING_DATA[state.topo][n];
+    const yQ = 240 - (row.cxQ / maxCx) * 180;
+    const yT = 240 - (row.cxT / maxCx) * 180;
+    ptsQ.push(`${x},${yQ}`); ptsT.push(`${x},${yT}`);
+    html += `<text x="${x}" y="258" text-anchor="middle" font-size="11" font-family="Consolas">N=${n}</text>`;
+    html += `<circle cx="${x}" cy="${yQ}" r="${n===state.N?5.5:3.5}" fill="#800A12"/>`;
+    html += `<circle cx="${x}" cy="${yT}" r="${n===state.N?5.5:3.5}" fill="#1E6B7B"/>`;
+    html += `<text x="${x}" y="${yQ-8}" text-anchor="middle" font-size="10" font-family="Consolas" fill="#800A12">${row.cxQ}</text>`;
+    html += `<text x="${x}" y="${yT+14}" text-anchor="middle" font-size="10" font-family="Consolas" fill="#1E6B7B">${row.cxT}</text>`;
+  });
+  html = `<polyline fill="none" stroke="#800A12" stroke-width="2.4" points="${ptsQ.join(' ')}"/>` +
+         `<polyline fill="none" stroke="#1E6B7B" stroke-width="2.4" points="${ptsT.join(' ')}"/>` + html;
+
+  // Right chart: Fidelity vs noise p_cx 0..3%
+  let fPtsQ = [], fPtsT = [];
+  for (let s = 0; s <= 30; s++) {
+    const p = s * 0.1;
+    const x = 400 + (p / 3.0) * 280;
+    const [fqS, ftS] = getFidelityPair(state.topo, state.N, d, p);
+    const yQ = 240 - fqS * 185;
+    const yT = 240 - ftS * 185;
+    fPtsQ.push(`${x.toFixed(1)},${yQ.toFixed(1)}`);
+    fPtsT.push(`${x.toFixed(1)},${yT.toFixed(1)}`);
+  }
+  const curX = 400 + (state.pCx / 3.0) * 280;
+  html += `<polyline fill="none" stroke="#800A12" stroke-width="2.4" points="${fPtsQ.join(' ')}"/>`;
+  html += `<polyline fill="none" stroke="#1E6B7B" stroke-width="2.4" points="${fPtsT.join(' ')}"/>`;
+  html += `<line x1="${curX}" y1="48" x2="${curX}" y2="240" stroke="#D97724" stroke-dasharray="4,3" stroke-width="1.8"/>`;
+  html += `<text x="400" y="258" font-size="10" font-family="Consolas">0%</text>
+           <text x="540" y="258" text-anchor="middle" font-size="10" font-family="Consolas">p_CX = 1.5%</text>
+           <text x="680" y="258" text-anchor="end" font-size="10" font-family="Consolas">3.0%</text>
+           <rect x="200" y="270" width="12" height="12" fill="#800A12"/><text x="218" y="280" font-size="11">Contador QFT</text>
+           <rect x="360" y="270" width="12" height="12" fill="#1E6B7B"/><text x="378" y="280" font-size="11">Escalera Toffoli</text>`;
+  svg.innerHTML = html;
+}
+
+function setOracle(o) {
+  state.oracle = o;
+  document.getElementById('orc-qft').classList.toggle('on', o === 'qft_clean');
+  document.getElementById('orc-tof').classList.toggle('on', o === 'tof_clean');
+  document.getElementById('orc-dirty').classList.toggle('on', o === 'tof_dirty');
+  renderTab3();
+}
+function setGroverIter(v) { state.groverIter = parseInt(v, 10); renderTab3(); }
+
+function renderTab3() {
+  const r = state.groverIter;
+  document.getElementById('grov-iter-lbl').textContent = `${r} iteraciones` + (r === 3 ? ' (Óptimo ⌊π/4·√16⌋ = 3)' : '');
+  const dirtyProbs = { 0: 0.062500, 1: 0.193359, 2: 0.182861, 3: 0.289276, 4: 0.368320 };
+  const dirtyAnc   = { 0: 1.000000, 1: 0.750000, 2: 0.265625, 3: 0.154541, 4: 0.215576 };
+  let pTarget, pOther;
+  if (state.oracle === 'tof_dirty') {
+    pTarget = dirtyProbs[r];
+    pOther = (1 - pTarget) / 15;
+    document.getElementById('grov-anc').textContent = `P(|000⟩) = ${(dirtyAnc[r]*100).toFixed(2)}%`;
+    document.getElementById('grov-q').textContent = '8 qubits (sin limpiar)';
+    document.getElementById('grover-explain').innerHTML =
+      '<strong>¡Fallo por Falta de Descomputación!</strong> Al omitir el cómputo inverso de Bennett, los 3 qubits auxiliares quedan entrelazados con los productos parciales de la entrada. El operador de difusión de Grover no puede hacer interferir caminos con distintos testigos auxiliares y P(|1111⟩) se estanca en <strong>28.93 %</strong>.';
+  } else {
+    pTarget = GROVER_CLEAN[r].pTarget;
+    pOther = GROVER_CLEAN[r].pOther;
+    document.getElementById('grov-anc').textContent = '|000⟩ restaurado (100%)';
+    document.getElementById('grov-q').textContent = state.oracle === 'qft_clean' ? '8 qubits (QFT limpia)' : '8 qubits (Toffoli limpia)';
+    document.getElementById('grover-explain').innerHTML =
+      '<strong>Interferencia Cuántica Intacta (Bennett, 1973):</strong> Al aplicar U_compute → CX(salida, objetivo) → U_compute†, todos los auxiliares regresan exactamente a |0⟩. El retroceso de fase marca únicamente |1111⟩ con fase -1 y tras 3 iteraciones alcanza <strong>96.13 %</strong>.';
+  }
+  document.getElementById('grov-p').textContent = `${(pTarget * 100).toFixed(2)} %`;
+
+  const svg = document.getElementById('svg-grover');
+  let html = `<line x1="40" y1="220" x2="700" y2="220" stroke="#102A43" stroke-width="1.5"/>`;
+  for (let i = 0; i < 16; i++) {
+    const isTarget = i === 15;
+    const p = isTarget ? pTarget : pOther;
+    const h = Math.max(2, p * 180);
+    const x = 48 + i * 40;
+    const bits = i.toString(2).padStart(4, '0');
+    const col = isTarget ? '#800A12' : '#1E6B7B';
+    html += `
+      <rect x="${x}" y="${220 - h}" width="26" height="${h}" fill="${col}" rx="2"/>
+      ${isTarget || i === 0 ? `<text x="${x+13}" y="${213 - h}" text-anchor="middle" font-size="10.5" font-weight="bold" font-family="Consolas" fill="${col}">${(p*100).toFixed(1)}%</text>` : ''}
+      <text x="${x + 13}" y="238" text-anchor="middle" font-size="9.5" font-family="Consolas" transform="rotate(-35 ${x+13} 238)" fill="#102A43">|${bits}⟩</text>`;
+  }
+  svg.innerHTML = html;
+}
+
+function renderAll() { renderTab1(); renderTab2(); renderTab3(); }
+renderAll();
+</script>
+</body>
+</html>

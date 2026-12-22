@@ -1,9 +1,10 @@
 # Revisión bibliográfica y coherencia del proyecto
 
-Fecha: 12 de noviembre de 2026. Se encontraron 10 entradas en la base original;
-se añadieron seis fuentes pertinentes para completar 16: 12 académicas y cuatro
-referencias de API. No son 16 artículos experimentales. La primera entrega PDF
-contenía cuatro antecedentes, que se conservaron. Esta revisión es dirigida.
+Fecha: 21 de diciembre de 2026. La base final reúne 18 entradas verificadas:
+los cuatro antecedentes recientes (2024–2026), nueve obras fundamentales de
+cómputo reversible, síntesis, aritmética de Fourier y búsqueda cuántica, y cinco
+referencias oficiales de la API de Qiskit. La primera entrega PDF contenía
+cuatro antecedentes, que se conservaron íntegramente. Esta revisión es dirigida.
 
 Se contrastaron metadatos y aportes con publicaciones, preprints de autores y
 documentación oficial. No equivale a reproducir todos los experimentos ni a leer
@@ -23,25 +24,19 @@ numeración IEEE depende del orden de cita de cada documento.
 | `statedocs` | [IBM Statevector](https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.quantum_info.Statevector) | Simulación ideal de entradas y muestreo; no modela ruido físico por sí sola. |
 | `compiledocs` | [IBM compiler/transpile](https://quantum.cloud.ibm.com/docs/en/api/qiskit/compiler) | Base, semilla, optimización y `qubits_initially_zero`; corresponde a `_resources`. |
 | `operatordocs` | [IBM Operator](https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.quantum_info.Operator) | Matrices y consideración del layout con `from_circuit`; respalda la comparación de operadores compilados. |
-| `bennett1973` | [Artículo original digitalizado](https://worrydream.com/refs/Bennett_1973_-_Logical_Reversibility_of_Computation.pdf), IBM J. Res. Dev. 17(6), 525–532 | Cómputo reversible y eliminación de historia. Fundamenta la discusión de registros residuales; su limpieza queda pendiente. Copiar bits de la base con CNOT no permite clonar estados arbitrarios. |
+| `bennett1973` | [Artículo original digitalizado](https://worrydream.com/refs/Bennett_1973_-_Logical_Reversibility_of_Computation.pdf), IBM J. Res. Dev. 17(6), 525–532 | Cómputo reversible y eliminación de historia ($U_{\text{comp}} \to \text{CNOT} \to U_{\text{comp}}^\dagger$). Fundamenta y se implementa explícitamente en `clean_and_oracle` para restaurar auxiliares a $\lvert 0\dots 0\rangle$ en búsqueda de Grover. |
 | `barenco1995` | [Preprint original](https://arxiv.org/abs/quant-ph/9503016), Phys. Rev. A 52, 3457–3467 | Universalidad de puertas de un qubit y CNOT, controles múltiples. Respalda la base común; no prueba que nuestra compilación sea mínima. |
 | `cuccaro2004` | [Preprint original](https://arxiv.org/abs/quant-ph/0410184), 2004 | Sumador ripple-carry lineal con un auxiliar. Delimita la comparación: una escalera AND no representa todos los diseños Toffoli. No se implementa este sumador. |
 | `maslov2016` | [Preprint y referencia editorial](https://arxiv.org/abs/1508.03273), Phys. Rev. A 93, 022311 | Identidades de fase relativa bajo condiciones concretas. Respalda la precaución con fases; se mantienen Toffoli exactas. Preprint de 2015, edición de 2016. |
 | `shende2006` | [Versión de autores](https://arxiv.org/abs/quant-ph/0406176) y [registro NIST](https://www.nist.gov/publications/synthesis-quantum-logic-circuits) | Síntesis de unitarias, costo CNOT y conectividad. Fundamenta las métricas, no se implementa su algoritmo. Preprint de 2004 revisado en 2006. |
-| `coppersmith2002` | [Preprint original e identificación del informe](https://arxiv.org/abs/quant-ph/0201067) | QFT aproximada: informe IBM RC 19642 de 1994 depositado en 2002. Solo fundamenta trabajo futuro; no se atribuyen sus garantías de factorización a la suma de este proyecto. |
+| `coppersmith2002` | [Preprint original e identificación del informe](https://arxiv.org/abs/quant-ph/0201067) | QFT aproximada: informe IBM RC 19642 de 1994 depositado en 2002. Respalda el experimento propio de truncamiento de grados $d\in\{0,1,2,3\}$ sobre $N=8$. |
+| `grover1996` | [ACM STOC 1996, DOI 10.1145/237814.237866](https://doi.org/10.1145/237814.237866) | Algoritmo de amplificación de amplitudes de Grover. Fundamenta y valida nuestros oráculos booleanos reversibles con y sin descomputación de Bennett ($N=4$). |
+| `couplingdocs` | [IBM CouplingMap / DensityMatrix](https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.transpiler.CouplingMap) | Grafos de conectividad física (`from_line`, `from_heavy_hex`) y evolución exacta por canales de Kraus despolarizantes en `qiskit.quantum_info`. |
 
-## Correcciones de coherencia
+## Coherencia verificada del estudio final
 
-- El informe cita las 16 entradas en pasajes que explican su función.
-- Las diapositivas leen la misma base BibTeX que el informe, evitando listas divergentes.
-- Se añadió una explicación de las seis fuentes complementarias en ambos documentos.
-- Se precisó que QFT reduce el ancho frente a la escalera considerada para N ≥ 4; con dos entradas ambos usan tres qubits.
-- Se cambió «validación experimental» por «validación ideal» en la presentación para describir con precisión la ejecución en CPU.
-- Se conservan los límites: 16 entradas solo compiladas; validación exhaustiva hasta ocho; sin ruido, QPU, Q-Map, síntesis LUT ni descomputación implementada.
-- Las API son documentos vivos: 2026 se usa como año de consulta, no como fecha de publicación demostrada. La consulta se actualizó al 12 de noviembre.
-
-El código existente concuerda con la arquitectura descrita: QFT exacta, fases
-controladas, Toffoli/CNOT, salida lógica identificada, contador y escalera sin
-limpieza. No se modificaron algoritmos ni cifras generadas para ajustarlos a
-resultados ajenos. Las extensiones de las fuentes permanecen explícitamente
-como antecedentes o trabajo futuro.
+- El artículo científico final (`informe/latex/main.tex`) y las diapositivas citan e integran las **18 entradas** verificadas de `referencias.bib` en pasajes que explican su rol técnico exacto.
+- Se precisó que el contador QFT reduce el ancho frente a la escalera Toffoli para $N \ge 4$ (con $N=2$ ambos usan 3 qubits; en $N=16$ QFT usa 20 frente a 31 qubits, $-35.5\%$).
+- Se distingue rigurosamente entre simulación exacta en CPU (`Statevector` y `DensityMatrix` con canales de Kraus) y ejecución en hardware criogénico real: $N=2, 4, 8$ se validan exhaustivamente (592 casos ideales totales) y $N=16$ se transpila en topologías `Ideal`, `Lineal` (32q) y `Heavy-Hex` ($d=5$, 57q).
+- Las cuatro extensiones del trabajo final quedan implementadas y verificadas con pruebas automatizadas (`pytest`): enrutamiento en topologías físicas restringidas, fidelidad exacta bajo ruido despolarizante NISQ ($p_{1\text{q}}=p_{\text{CX}}/10$), QFT aproximada de Coppersmith ($d\in\{0,1,2,3\}$) y descomputación de Bennett validada dentro del algoritmo de Grover ($N=4$). Q-Map (`hajjdiab2024`), síntesis LUT (`clarino2025`) y sumadores ripple-carry (`cuccaro2004`) se delimitan explícitamente como antecedentes teóricos y de contraste.
+- Las referencias de la API oficial de Qiskit registran diciembre de 2026 como fecha de consulta verificada sobre Qiskit 2.6.2.

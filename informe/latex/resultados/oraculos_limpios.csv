@@ -1,0 +1,10 @@
+n_inputs,method,oracle_label,qubits,cx,depth,gates
+2,QFT_Bennett,QFT + Bennett,5,25,47,70
+2,Toffoli_Bennett,Toffoli + Bennett,4,13,21,29
+2,MCX_Directo,MCX directo,3,6,11,14
+4,QFT_Bennett,QFT + Bennett,8,65,86,161
+4,Toffoli_Bennett,Toffoli + Bennett,8,37,55,85
+4,MCX_Directo,MCX directo,5,36,65,77
+8,QFT_Bennett,QFT + Bennett,13,161,150,398
+8,Toffoli_Bennett,Toffoli + Bennett,16,85,123,197
+8,MCX_Directo,MCX directo,9,224,183,480

@@ -2,21 +2,21 @@
   "config": {
     "seed": 42,
     "shots_superposition": 4096,
-    "backend": "Statevector (simulación ideal en CPU)",
+    "backend": "Statevector y DensityMatrix (simulación exacta en CPU)",
     "basis_gates": [
       "u",
       "cx"
     ],
     "optimization_level": 3,
     "qubits_initially_zero": false,
-    "connectivity": "all-to-all; sin enrutamiento físico",
-    "python": "3.12.13",
+    "connectivity": "all-to-all, Lineal (32q) y Heavy-Hex (d=5, 57q)",
+    "python": "3.12.10",
     "versions": {
       "qiskit": "2.6.2",
       "numpy": "2.5.4",
       "matplotlib": "3.11.2"
     },
-    "source_sha256": "d0ee2d075cd0ef505e7078dc8827238aa5f0beaf3921d188ed33d5798c0c494d"
+    "source_sha256": "d3cf4d8723c374942129b7688bc676015590061a6d43012ddd38204f507cd62a"
   },
   "truth_tables": [
     {
@@ -385,31 +385,31 @@
       "gate": "AND",
       "max_error": 4.292810117113036e-16,
       "inverse_error": 4.440892098500626e-16,
-      "compiled_error": 1.0867130625529794e-15
+      "compiled_error": 1.8185805242421515e-15
     },
     {
       "gate": "NAND",
       "max_error": 4.292810117113036e-16,
       "inverse_error": 4.440892098500626e-16,
-      "compiled_error": 3.6958928158698174e-15
+      "compiled_error": 2.015262080316748e-15
     },
     {
       "gate": "OR",
       "max_error": 4.292810117113036e-16,
       "inverse_error": 4.440892098500626e-16,
-      "compiled_error": 1.1483337162895511e-15
+      "compiled_error": 1.7494821712781747e-15
     },
     {
       "gate": "NOR",
       "max_error": 4.292810117113036e-16,
       "inverse_error": 4.440892098500626e-16,
-      "compiled_error": 2.616103691544566e-15
+      "compiled_error": 1.256894631918091e-15
     },
     {
       "gate": "XOR",
       "max_error": 4.292810117113036e-16,
       "inverse_error": 4.440892098500626e-16,
-      "compiled_error": 1.0867130625529794e-15
+      "compiled_error": 1.8185805242421515e-15
     }
   ],
   "two_input_resources": [
@@ -751,7 +751,7 @@
       "n_inputs": 8,
       "method": "QFT",
       "cases": 256,
-      "min_probability": 0.9999999999999991
+      "min_probability": 0.9999999999999993
     },
     {
       "n_inputs": 8,
@@ -764,5 +764,524 @@
     "00": 1050,
     "01": 2011,
     "10": 1035
-  }
+  },
+  "topology_routing": [
+    {
+      "n_inputs": 4,
+      "method": "QFT",
+      "topology": "Ideal",
+      "qubits": 6,
+      "cx": 27,
+      "depth": 38,
+      "gates": 71
+    },
+    {
+      "n_inputs": 4,
+      "method": "QFT",
+      "topology": "Lineal",
+      "qubits": 6,
+      "cx": 50,
+      "depth": 59,
+      "gates": 115
+    },
+    {
+      "n_inputs": 4,
+      "method": "QFT",
+      "topology": "Heavy-Hex",
+      "qubits": 6,
+      "cx": 43,
+      "depth": 59,
+      "gates": 104
+    },
+    {
+      "n_inputs": 4,
+      "method": "Toffoli",
+      "topology": "Ideal",
+      "qubits": 7,
+      "cx": 18,
+      "depth": 23,
+      "gates": 42
+    },
+    {
+      "n_inputs": 4,
+      "method": "Toffoli",
+      "topology": "Lineal",
+      "qubits": 7,
+      "cx": 27,
+      "depth": 33,
+      "gates": 51
+    },
+    {
+      "n_inputs": 4,
+      "method": "Toffoli",
+      "topology": "Heavy-Hex",
+      "qubits": 7,
+      "cx": 29,
+      "depth": 37,
+      "gates": 61
+    },
+    {
+      "n_inputs": 8,
+      "method": "QFT",
+      "topology": "Ideal",
+      "qubits": 11,
+      "cx": 73,
+      "depth": 70,
+      "gates": 190
+    },
+    {
+      "n_inputs": 8,
+      "method": "QFT",
+      "topology": "Lineal",
+      "qubits": 11,
+      "cx": 125,
+      "depth": 108,
+      "gates": 331
+    },
+    {
+      "n_inputs": 8,
+      "method": "QFT",
+      "topology": "Heavy-Hex",
+      "qubits": 11,
+      "cx": 152,
+      "depth": 142,
+      "gates": 295
+    },
+    {
+      "n_inputs": 8,
+      "method": "Toffoli",
+      "topology": "Ideal",
+      "qubits": 15,
+      "cx": 42,
+      "depth": 47,
+      "gates": 98
+    },
+    {
+      "n_inputs": 8,
+      "method": "Toffoli",
+      "topology": "Lineal",
+      "qubits": 15,
+      "cx": 61,
+      "depth": 68,
+      "gates": 121
+    },
+    {
+      "n_inputs": 8,
+      "method": "Toffoli",
+      "topology": "Heavy-Hex",
+      "qubits": 15,
+      "cx": 84,
+      "depth": 93,
+      "gates": 164
+    },
+    {
+      "n_inputs": 16,
+      "method": "QFT",
+      "topology": "Ideal",
+      "qubits": 20,
+      "cx": 175,
+      "depth": 118,
+      "gates": 455
+    },
+    {
+      "n_inputs": 16,
+      "method": "QFT",
+      "topology": "Lineal",
+      "qubits": 20,
+      "cx": 292,
+      "depth": 203,
+      "gates": 809
+    },
+    {
+      "n_inputs": 16,
+      "method": "QFT",
+      "topology": "Heavy-Hex",
+      "qubits": 20,
+      "cx": 332,
+      "depth": 237,
+      "gates": 768
+    },
+    {
+      "n_inputs": 16,
+      "method": "Toffoli",
+      "topology": "Ideal",
+      "qubits": 31,
+      "cx": 90,
+      "depth": 95,
+      "gates": 210
+    },
+    {
+      "n_inputs": 16,
+      "method": "Toffoli",
+      "topology": "Lineal",
+      "qubits": 31,
+      "cx": 133,
+      "depth": 140,
+      "gates": 257
+    },
+    {
+      "n_inputs": 16,
+      "method": "Toffoli",
+      "topology": "Heavy-Hex",
+      "qubits": 31,
+      "cx": 223,
+      "depth": 220,
+      "gates": 382
+    }
+  ],
+  "noise_nisq": [
+    {
+      "n_inputs": 2,
+      "method": "Toffoli",
+      "p_cx": 0.0,
+      "mean_fidelity": 1.0,
+      "min_fidelity": 1.0
+    },
+    {
+      "n_inputs": 2,
+      "method": "Toffoli",
+      "p_cx": 0.005,
+      "mean_fidelity": 0.9792157361783892,
+      "min_fidelity": 0.979215736178389
+    },
+    {
+      "n_inputs": 2,
+      "method": "Toffoli",
+      "p_cx": 0.01,
+      "mean_fidelity": 0.9588579260576288,
+      "min_fidelity": 0.9588579260576287
+    },
+    {
+      "n_inputs": 2,
+      "method": "Toffoli",
+      "p_cx": 0.02,
+      "mean_fidelity": 0.9193919904574354,
+      "min_fidelity": 0.9193919904574352
+    },
+    {
+      "n_inputs": 2,
+      "method": "Toffoli",
+      "p_cx": 0.03,
+      "mean_fidelity": 0.8815439137569505,
+      "min_fidelity": 0.8815439137569504
+    },
+    {
+      "n_inputs": 4,
+      "method": "Toffoli",
+      "p_cx": 0.0,
+      "mean_fidelity": 1.0,
+      "min_fidelity": 1.0
+    },
+    {
+      "n_inputs": 4,
+      "method": "Toffoli",
+      "p_cx": 0.005,
+      "mean_fidelity": 0.929182718169174,
+      "min_fidelity": 0.9291681075300097
+    },
+    {
+      "n_inputs": 4,
+      "method": "Toffoli",
+      "p_cx": 0.01,
+      "mean_fidelity": 0.8634738867131135,
+      "min_fidelity": 0.8634192432915934
+    },
+    {
+      "n_inputs": 4,
+      "method": "Toffoli",
+      "p_cx": 0.02,
+      "mean_fidelity": 0.7459462804775377,
+      "min_fidelity": 0.7457552525619946
+    },
+    {
+      "n_inputs": 4,
+      "method": "Toffoli",
+      "p_cx": 0.03,
+      "mean_fidelity": 0.644791833743287,
+      "min_fidelity": 0.6444163199194162
+    },
+    {
+      "n_inputs": 2,
+      "method": "QFT",
+      "p_cx": 0.0,
+      "mean_fidelity": 1.0,
+      "min_fidelity": 1.0
+    },
+    {
+      "n_inputs": 2,
+      "method": "QFT",
+      "p_cx": 0.005,
+      "mean_fidelity": 0.96147961403684,
+      "min_fidelity": 0.9613608123722751
+    },
+    {
+      "n_inputs": 2,
+      "method": "QFT",
+      "p_cx": 0.01,
+      "mean_fidelity": 0.9246219303056605,
+      "min_fidelity": 0.9243961581724309
+    },
+    {
+      "n_inputs": 2,
+      "method": "QFT",
+      "p_cx": 0.02,
+      "mean_fidelity": 0.8556259389138978,
+      "min_fidelity": 0.8552185134802266
+    },
+    {
+      "n_inputs": 2,
+      "method": "QFT",
+      "p_cx": 0.03,
+      "mean_fidelity": 0.7924995652532005,
+      "min_fidelity": 0.7919486344325075
+    },
+    {
+      "n_inputs": 4,
+      "method": "QFT",
+      "p_cx": 0.0,
+      "mean_fidelity": 1.0,
+      "min_fidelity": 1.0
+    },
+    {
+      "n_inputs": 4,
+      "method": "QFT",
+      "p_cx": 0.005,
+      "mean_fidelity": 0.89339841566432,
+      "min_fidelity": 0.8933913107048301
+    },
+    {
+      "n_inputs": 4,
+      "method": "QFT",
+      "p_cx": 0.01,
+      "mean_fidelity": 0.7988390898175786,
+      "min_fidelity": 0.7988135180081134
+    },
+    {
+      "n_inputs": 4,
+      "method": "QFT",
+      "p_cx": 0.02,
+      "mean_fidelity": 0.6404959273706747,
+      "min_fidelity": 0.6404131905513486
+    },
+    {
+      "n_inputs": 4,
+      "method": "QFT",
+      "p_cx": 0.03,
+      "mean_fidelity": 0.5157356919692269,
+      "min_fidelity": 0.5155853041461479
+    }
+  ],
+  "approximate_qft": [
+    {
+      "n_inputs": 8,
+      "approximation_degree": 0,
+      "cx": 73,
+      "depth": 70,
+      "min_popcount_prob": 0.9999999999999984,
+      "mean_popcount_prob": 0.9999999999999987,
+      "min_and_prob": 0.9999999999999984
+    },
+    {
+      "n_inputs": 8,
+      "approximation_degree": 1,
+      "cx": 69,
+      "depth": 70,
+      "min_popcount_prob": 0.961939766255642,
+      "mean_popcount_prob": 0.9809698831278206,
+      "min_and_prob": 0.961939766255642
+    },
+    {
+      "n_inputs": 8,
+      "approximation_degree": 2,
+      "cx": 61,
+      "depth": 54,
+      "min_popcount_prob": 0.590097065906183,
+      "mean_popcount_prob": 0.8460181388944303,
+      "min_and_prob": 0.5956708580912715
+    },
+    {
+      "n_inputs": 8,
+      "approximation_degree": 3,
+      "cx": 49,
+      "depth": 39,
+      "min_popcount_prob": 0.0027868960925442336,
+      "mean_popcount_prob": 0.31149062239756536,
+      "min_and_prob": 0.038060233744356554
+    }
+  ],
+  "clean_oracles": [
+    {
+      "n_inputs": 2,
+      "method": "QFT_Bennett",
+      "oracle_label": "QFT + Bennett",
+      "qubits": 5,
+      "cx": 25,
+      "depth": 47,
+      "gates": 70
+    },
+    {
+      "n_inputs": 2,
+      "method": "Toffoli_Bennett",
+      "oracle_label": "Toffoli + Bennett",
+      "qubits": 4,
+      "cx": 13,
+      "depth": 21,
+      "gates": 29
+    },
+    {
+      "n_inputs": 2,
+      "method": "MCX_Directo",
+      "oracle_label": "MCX directo",
+      "qubits": 3,
+      "cx": 6,
+      "depth": 11,
+      "gates": 14
+    },
+    {
+      "n_inputs": 4,
+      "method": "QFT_Bennett",
+      "oracle_label": "QFT + Bennett",
+      "qubits": 8,
+      "cx": 65,
+      "depth": 86,
+      "gates": 161
+    },
+    {
+      "n_inputs": 4,
+      "method": "Toffoli_Bennett",
+      "oracle_label": "Toffoli + Bennett",
+      "qubits": 8,
+      "cx": 37,
+      "depth": 55,
+      "gates": 85
+    },
+    {
+      "n_inputs": 4,
+      "method": "MCX_Directo",
+      "oracle_label": "MCX directo",
+      "qubits": 5,
+      "cx": 36,
+      "depth": 65,
+      "gates": 77
+    },
+    {
+      "n_inputs": 8,
+      "method": "QFT_Bennett",
+      "oracle_label": "QFT + Bennett",
+      "qubits": 13,
+      "cx": 161,
+      "depth": 150,
+      "gates": 398
+    },
+    {
+      "n_inputs": 8,
+      "method": "Toffoli_Bennett",
+      "oracle_label": "Toffoli + Bennett",
+      "qubits": 16,
+      "cx": 85,
+      "depth": 123,
+      "gates": 197
+    },
+    {
+      "n_inputs": 8,
+      "method": "MCX_Directo",
+      "oracle_label": "MCX directo",
+      "qubits": 9,
+      "cx": 224,
+      "depth": 183,
+      "gates": 480
+    }
+  ],
+  "grover_iterations": [
+    {
+      "oracle": "QFT_Bennett",
+      "iterations": 0,
+      "target_probability": 0.06249999999999995,
+      "ancilla_zero_probability": 0.9999999999999992
+    },
+    {
+      "oracle": "QFT_Bennett",
+      "iterations": 1,
+      "target_probability": 0.4726562499999981,
+      "ancilla_zero_probability": 0.9999999999999957
+    },
+    {
+      "oracle": "QFT_Bennett",
+      "iterations": 2,
+      "target_probability": 0.9084472656249931,
+      "ancilla_zero_probability": 0.9999999999999923
+    },
+    {
+      "oracle": "QFT_Bennett",
+      "iterations": 3,
+      "target_probability": 0.9613189697265522,
+      "ancilla_zero_probability": 0.9999999999999893
+    },
+    {
+      "oracle": "QFT_Bennett",
+      "iterations": 4,
+      "target_probability": 0.5817041397094643,
+      "ancilla_zero_probability": 0.9999999999999861
+    },
+    {
+      "oracle": "Toffoli_Bennett",
+      "iterations": 0,
+      "target_probability": 0.06249999999999995,
+      "ancilla_zero_probability": 0.9999999999999992
+    },
+    {
+      "oracle": "Toffoli_Bennett",
+      "iterations": 1,
+      "target_probability": 0.47265624999999867,
+      "ancilla_zero_probability": 0.9999999999999971
+    },
+    {
+      "oracle": "Toffoli_Bennett",
+      "iterations": 2,
+      "target_probability": 0.9084472656249956,
+      "ancilla_zero_probability": 0.9999999999999953
+    },
+    {
+      "oracle": "Toffoli_Bennett",
+      "iterations": 3,
+      "target_probability": 0.9613189697265555,
+      "ancilla_zero_probability": 0.9999999999999927
+    },
+    {
+      "oracle": "Toffoli_Bennett",
+      "iterations": 4,
+      "target_probability": 0.5817041397094674,
+      "ancilla_zero_probability": 0.9999999999999906
+    },
+    {
+      "oracle": "Toffoli_Sucio",
+      "iterations": 0,
+      "target_probability": 0.06249999999999995,
+      "ancilla_zero_probability": 0.9999999999999992
+    },
+    {
+      "oracle": "Toffoli_Sucio",
+      "iterations": 1,
+      "target_probability": 0.19335937499999944,
+      "ancilla_zero_probability": 0.7499999999999976
+    },
+    {
+      "oracle": "Toffoli_Sucio",
+      "iterations": 2,
+      "target_probability": 0.18286132812499906,
+      "ancilla_zero_probability": 0.26562499999999833
+    },
+    {
+      "oracle": "Toffoli_Sucio",
+      "iterations": 3,
+      "target_probability": 0.28927612304687284,
+      "ancilla_zero_probability": 0.15454101562499883
+    },
+    {
+      "oracle": "Toffoli_Sucio",
+      "iterations": 4,
+      "target_probability": 0.368320465087887,
+      "ancilla_zero_probability": 0.21557617187499795
+    }
+  ]
 }
